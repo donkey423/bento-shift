@@ -422,9 +422,22 @@ function tone(f0,f1,dur,type='sine',vol=.12,at=0){
     o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
     v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+dur)}catch(e){}
 }
-const SFX={step:()=>tone(220,160,.035,'triangle',.07),push:()=>tone(130,90,.07,'sawtooth',.06),
-  beep:()=>{MUSIC.duck(.6,.2);tone(1200,1200,.05,'square',.05);tone(1600,1600,.07,'square',.05,.05)},
-  win:()=>{MUSIC.duck(.3,.8);[523,659,784].forEach((f,i)=>tone(f,f,.28,'sine',.14,i*.14))},back:()=>tone(300,180,.08,'sine',.1)};
+// 極短噪音（帶通）：敲擊瞬間與滑動摩擦
+function hiss(f,dur,vol,attack=.001){
+  if(mute||adMuted||platformMuted)return;
+  try{audio();
+    const t=ac.currentTime,n=Math.ceil(ac.sampleRate*dur),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+    const s=ac.createBufferSource(),flt=ac.createBiquadFilter(),v=ac.createGain();s.buffer=buf;flt.type='bandpass';flt.frequency.value=f;flt.Q.value=1.4;
+    v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+attack);v.gain.exponentialRampToValueAtTime(.001,t+dur);
+    s.connect(flt).connect(v).connect(ac.destination);s.start(t)}catch(e){}
+}
+// 木盒質感：正弦短敲，高頻泛音衰減更快。參數見 build/SFX.md
+const SFX={step:()=>tone(990,880,.028,'sine',.035),
+  push:()=>{tone(1180,1080,.06,'sine',.067);tone(2750,2700,.028,'sine',.03);hiss(4200,.012,.08);hiss(3000,.07,.015,.015)},
+  beep:()=>{MUSIC.duck(.6,.2);tone(1319,1319,.09,'sine',.06);tone(1976,1976,.14,'sine',.06,.06)},
+  win:()=>{MUSIC.duck(.3,.8);[523,659,784].forEach((f,i)=>tone(f,f,.28,'sine',.14,i*.14))},
+  back:(at=0)=>{tone(740,620,.055,'sine',.07,at);tone(1760,1700,.022,'sine',.02,at)}};
 
 // 狀態
 let S=null;
@@ -463,7 +476,7 @@ function move(k){
   S.hist.push({p:S.p,bi,dir:k});slide(S.p,bi,n);S.p=n;S.moves++;
   if(bi>=0){S.boxes[bi]=to;S.pushes++;S.pushAt=S.last;S.hint=null;
     if(S.goals.includes(to)){SFX.beep();S.pop[bi]=S.last+TW;if(!calm.matches)for(let i=0;i<8;i++)S.parts.push({c:to,a:i*.785,t:S.last+TW})}
-    else{SFX.push();if(!S.live.has(to)){bubble(pick(T().stuck));SFX.back()}}
+    else{SFX.push();if(!S.live.has(to)){bubble(pick(T().stuck));SFX.back(.09)}}
   }else SFX.step();
   hud();
   if(S.boxes.every(b=>S.goals.includes(b)))win();
