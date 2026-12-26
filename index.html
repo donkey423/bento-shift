@@ -23,7 +23,7 @@ header{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px
 .tabs button{background:none;color:var(--cream-2);border-radius:99px;padding:6px 18px;font-size:14px;font-weight:700;min-height:32px}
 .tabs button.on{background:var(--lamp);color:var(--ink);box-shadow:0 2px 0 var(--wood)}
 .round{width:38px;height:38px;border-radius:50%;background:var(--cream);box-shadow:var(--lift);font-weight:800;display:grid;place-items:center}
-#mute .x,#mute.off .w{display:none}#mute.off .x{display:block}
+#mute .x,#mute.off .w,#music .x,#music.off .w{display:none}#mute.off .x,#music.off .x{display:block}
 .hud{background:linear-gradient(#fdf6e8,var(--cream-2));color:var(--ink);border-radius:18px;padding:5px 6px 5px 14px;box-shadow:var(--lift);min-height:48px}
 #title{font-size:15px;font-weight:800;margin-right:auto;line-height:1.15}
 .stat{display:flex;flex-direction:column;align-items:center;min-width:44px;font-size:11px;color:var(--wood-2);line-height:1.1}
@@ -71,7 +71,7 @@ pre{position:relative;background:#fffaf0;border-radius:12px;padding:12px 8px 8px
 <header>
 <canvas id="brand" role="img" aria-label="Bento Shift"></canvas>
 <div class="bar"><nav class="tabs"><button id="mCamp" data-t="camp"></button><button id="mDaily" data-t="daily"></button></nav>
-<button class="round" id="lang" aria-label="language"></button><button class="round" id="mute" aria-label="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l5-4v14l-5-4H4z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
+<button class="round" id="lang" aria-label="language"></button><button class="round" id="music" aria-label="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path class="x" d="M3 3l18 18"/></svg></button><button class="round" id="mute" aria-label="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l5-4v14l-5-4H4z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
 <div class="hud"><span id="title"></span><span class="stat"><span data-t="moves"></span><b id="moves">0</b></span><span class="stat"><span data-t="pushes"></span><b id="pushes">0</b></span><span class="stat fire" aria-label="streak"><span data-t="nights"></span><b><svg class="flame" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1c1 4 6 5 6 10a6 6 0 0 1-12 0c0-3 2-4 2.500-6C6 7 6 8 7 8c1-2 0-4 1-7z"/></svg><span id="streak">0</span></b></span><button id="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span data-t="levels"></span></button></div>
 </header>
 <main id="stage"><canvas id="board"></canvas><div id="bubble" hidden></div></main>
@@ -277,7 +277,7 @@ const SDK=(()=>{
   const q=new URLSearchParams(location.search).get('sdk');
   // 平台版固定啟用自家 SDK，網址參數不能關掉或換掉；只有自架版（none）接受 ?sdk=
   const name=DEFAULT_SDK!=='none'?DEFAULT_SDK:['crazygames','poki'].includes(q)?q:'none';
-  let api=null,playing=false,busy=false,loaded=false;
+  let api=null,playing=false,busy=false,loaded=false,ready=false,onMute=()=>{};
   const safe=f=>{try{const r=f();if(r&&r.catch)r.catch(()=>{})}catch(e){}};
   const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);setTimeout(no,8000)});
   async function init(){
@@ -285,6 +285,12 @@ const SDK=(()=>{
       if(name==='crazygames'){await load('https://sdk.crazygames.com/crazygames-sdk-v3.js');await window.CrazyGames.SDK.init();api=window.CrazyGames.SDK}
       else if(name==='poki'){await load('https://game-cdn.poki.com/scripts/v2/poki-sdk.js');await window.PokiSDK.init().catch(()=>{});api=window.PokiSDK;safe(()=>api.gameLoadingFinished());loaded=true}
     }catch(e){api=null}
+    // CrazyGames 的平台靜音優先於遊戲內開關；Poki 沒有靜音事件，只在廣告期間靜音
+    if(api&&name==='crazygames'){
+      safe(()=>api.game.addSettingsChangeListener(v=>onMute(!!v.muteAudio)));
+      safe(()=>onMute(!!api.game.settings.muteAudio));
+    }
+    ready=true;
     if(api&&playing){playing=false;play(true)}
   }
   function play(on){
@@ -305,7 +311,83 @@ const SDK=(()=>{
       }catch(e){end(false)}
     });
   }
-  return{name,init,play,ad,get busy(){return busy}};
+  return{name,init,play,ad,get busy(){return busy},get ready(){return ready},set onMute(f){onMute=f}};
+})();
+
+// 深夜超商 lo-fi：全部用 WebAudio 即時合成。結構與音量見 build/MUSIC.md。
+const MUSIC=(()=>{
+  const BPM=72,BEAT=60/BPM,BAR=BEAT*4,SWING=.58,LEVEL=.45,FADE=2.5;
+  // [低音, 電鋼琴和聲]（MIDI）。8 小節：Cmaj7 Am7 Dm7 G13｜Fmaj7 Em7 Dm7 G7sus4
+  const CHORDS=[[36,[52,55,59,62]],[33,[52,55,57,60]],[38,[53,57,60,64]],[31,[53,57,59,64]],
+    [29,[52,55,57,60]],[40,[50,55,59,62]],[38,[53,57,60,65]],[31,[53,55,60,62]]];
+  // 木琴旋律，每小節 [八分音符位置, MIDI]；兩輪不同，16 小節才重複
+  const TUNE=[[[0,76],[3,79],[5,74]],[[2,72],[6,76]],[[1,74],[3,77],[4,81]],[[0,79],[5,74]],
+    [[2,76],[3,72],[6,69]],[[0,71],[4,74]],[[1,77],[4,76],[6,74]],[],
+    [[2,79],[4,83]],[[0,81],[3,76],[5,72]],[[2,77]],[[1,74],[3,71],[6,76]],
+    [[0,81],[4,79]],[[3,74],[5,79]],[[0,72],[2,74],[4,77]],[[1,74]]];
+  const noises=new WeakMap();
+  const hz=m=>440*2**((m-69)/12);
+  function env(c,out,t,vol,attack,dur){
+    const v=c.createGain();v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+attack);
+    v.gain.exponentialRampToValueAtTime(.0001,t+dur);v.connect(out);return v;
+  }
+  function osc(c,out,f,t,dur,type){const o=c.createOscillator();o.type=type||'sine';o.frequency.value=f;o.connect(out);o.start(t);o.stop(t+dur);return o}
+  // 電鋼琴：正弦載波＋同頻 FM，起音略亮、很快轉圓
+  function keys(c,out,m,t,vol,dur){
+    const f=hz(m),car=osc(c,env(c,out,t,vol,.015,dur),f,t,dur),mod=c.createOscillator(),amt=c.createGain();
+    mod.frequency.value=f;amt.gain.setValueAtTime(f*.9,t);amt.gain.exponentialRampToValueAtTime(f*.08,t+.6);
+    mod.connect(amt).connect(car.frequency);mod.start(t);mod.stop(t+dur);
+  }
+  function marimba(c,out,m,t){osc(c,env(c,out,t,.05,.006,.9),hz(m),t,.9);osc(c,env(c,out,t,.012,.003,.12),hz(m)*4,t,.12)}
+  function bass(c,out,m,t,dur){osc(c,env(c,out,t,.11,.03,dur),hz(m),t,dur);osc(c,env(c,out,t,.025,.02,dur*.6),hz(m+12),t,dur*.6,'triangle')}
+  function kick(c,out,t){const o=osc(c,env(c,out,t,.09,.008,.22),110,t,.22);o.frequency.exponentialRampToValueAtTime(45,t+.18)}
+  function noise(c,out,t,type,f,q,vol,attack,dur){
+    let buf=noises.get(c);
+    if(!buf){buf=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noises.set(c,buf)}
+    const s=c.createBufferSource(),flt=c.createBiquadFilter();s.buffer=buf;flt.type=type;flt.frequency.value=f;flt.Q.value=q;
+    s.connect(flt).connect(env(c,out,t,vol,attack,dur));s.start(t,Math.random()*.5);s.stop(t+dur);
+  }
+  // 排一個小節；n 是從 0 起的小節序號
+  function bar(c,out,n,t){
+    const [root,notes]=CHORDS[n%8],eighth=i=>t+((i>>1)+(i&1?SWING:0))*BEAT;
+    notes.forEach((m,i)=>{keys(c,out,m,t+i*.022,.034,BAR*.95);keys(c,out,m,eighth(5)+i*.012,.016,BEAT*1.3)});
+    bass(c,out,root,t,BEAT*1.8);bass(c,out,root+(n%2?7:0),eighth(5),BEAT*1.2);
+    for(const [i,m] of TUNE[n%16])marimba(c,out,m,eighth(i));
+    kick(c,out,t);kick(c,out,eighth(5));
+    for(const b of[1,3])noise(c,out,t+b*BEAT,'bandpass',1800,.7,.05,.035,.32);// 輕刷
+    for(let i=0;i<8;i++)noise(c,out,eighth(i),'highpass',6500,.7,i&1?.016:.009,.008,.09);// 沙鈴
+  }
+  // 音樂匯流排：低通做出 lo-fi 悶感
+  function chain(c,dest){
+    const input=c.createGain(),lp=c.createBiquadFilter(),fade=c.createGain(),duck=c.createGain();
+    lp.type='lowpass';lp.frequency.value=3800;input.gain.value=LEVEL;
+    input.connect(lp).connect(fade).connect(duck).connect(dest);
+    return{input,fade,duck};
+  }
+  let cur=null,timer=0,count=0,next=0;
+  function pump(c){
+    if(next<c.currentTime)next=c.currentTime+.05;
+    while(next<c.currentTime+.5){bar(c,cur.input,count++,next);next+=BAR}
+  }
+  function start(c){
+    if(cur)return;
+    cur=chain(c,c.destination);const t=c.currentTime;
+    cur.fade.gain.setValueAtTime(0,t);cur.fade.gain.linearRampToValueAtTime(1,t+FADE);
+    next=t+.05;pump(c);timer=setInterval(()=>pump(c),100);
+  }
+  // 停止：淡出後整條匯流排拔掉，已排好的音一起丟棄；下次從下一小節接續
+  function stop(){
+    if(!cur)return;clearInterval(timer);
+    const old=cur,c=old.fade.context,t=c.currentTime;cur=null;
+    old.fade.gain.cancelScheduledValues(t);old.fade.gain.setValueAtTime(old.fade.gain.value,t);old.fade.gain.linearRampToValueAtTime(0,t+.15);
+    setTimeout(()=>old.duck.disconnect(),400);
+  }
+  // 音效響起時把音樂壓低一下
+  function duck(depth,hold){
+    if(!cur)return;const g=cur.duck.gain,t=cur.duck.context.currentTime;
+    g.cancelScheduledValues(t);g.setTargetAtTime(depth,t,.03);g.setTargetAtTime(1,t+hold,.3);
+  }
+  return{start,stop,duck,bar,chain,BAR,get playing(){return!!cur},get bars(){return count}};
 })();
 
 const $=id=>document.getElementById(id);
@@ -323,18 +405,26 @@ const EPOCH=Date.UTC(2026,11,25)/864e5,MONDAY=Date.UTC(2026,0,5)/864e5;
 const dailyIndex=day=>{const n=DAILY.length>=7?DAILY.length-DAILY.length%7:DAILY.length;return((day-MONDAY)%n+n)%n};
 const liveStreak=()=>today()-streak.last<=1?streak.n:0;
 
-// 音效（WebAudio 合成）
-let ac=null,adMuted=false;
+// 音效與音樂（WebAudio 合成）
+let ac=null,adMuted=false,platformMuted=false,music=store.get('music',true)!==false,unlocked=false;
+function audio(){ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{});return ac}
+// 使用者互動過、SDK 就緒（才知道平台是否靜音）後才播音樂
+function syncMusic(){
+  try{if(unlocked&&SDK.ready&&music&&!mute&&!adMuted&&!platformMuted&&!document.hidden)MUSIC.start(audio());else MUSIC.stop()}catch(e){}
+}
+const setAdMuted=m=>{adMuted=m;syncMusic()};
+function unlock(e){if(e.key==='Escape')return;unlocked=true;try{if(music&&!mute)audio()}catch(_){}syncMusic()}
+for(const type of['pointerup','touchend','keydown','click'])addEventListener(type,unlock,true);
 function tone(f0,f1,dur,type='sine',vol=.12,at=0){
-  if(mute||adMuted)return;
-  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+  if(mute||adMuted||platformMuted)return;
+  try{audio();
     const t=ac.currentTime+at,o=ac.createOscillator(),v=ac.createGain();o.type=type;
     o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
     v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+dur)}catch(e){}
 }
 const SFX={step:()=>tone(220,160,.035,'triangle',.07),push:()=>tone(130,90,.07,'sawtooth',.06),
-  beep:()=>{tone(1200,1200,.05,'square',.05);tone(1600,1600,.07,'square',.05,.05)},
-  win:()=>[523,659,784].forEach((f,i)=>tone(f,f,.28,'sine',.14,i*.14)),back:()=>tone(300,180,.08,'sine',.1)};
+  beep:()=>{MUSIC.duck(.6,.2);tone(1200,1200,.05,'square',.05);tone(1600,1600,.07,'square',.05,.05)},
+  win:()=>{MUSIC.duck(.3,.8);[523,659,784].forEach((f,i)=>tone(f,f,.28,'sine',.14,i*.14))},back:()=>tone(300,180,.08,'sine',.1)};
 
 // 狀態
 let S=null;
@@ -352,7 +442,8 @@ function load(mode,idx){
 function hud(){
   $('title').textContent=S.mode==='daily'?fmt(T().dailyNo,{n:S.day-EPOCH+1}):fmt(T().levelNo,{n:S.idx+1,t:CAMP.length});
   $('moves').textContent=S.moves;$('pushes').textContent=S.pushes;$('streak').textContent=liveStreak();
-  $('lang').textContent=lang==='en'?'中':'EN';$('mute').classList.toggle('off',mute);brand();
+  $('lang').textContent=lang==='en'?'中':'EN';$('mute').classList.toggle('off',mute);
+  $('music').classList.toggle('off',!music||mute);$('music').setAttribute('aria-pressed',music&&!mute);brand();
   for(const e of document.querySelectorAll('[data-t]'))e.textContent=T()[e.dataset.t];
   $('mCamp').classList.toggle('on',S.mode==='campaign');$('mDaily').classList.toggle('on',S.mode==='daily');
   document.documentElement.lang=lang==='zh'?'zh-Hant':'en';document.title=T().name;
@@ -395,7 +486,7 @@ async function hint(){
   let sol=solvePush(S.floor,S.goals,S.boxes,S.p,S.W);
   if(!sol||!sol.length){bubble(sol?T().noSolve:T().tooHard);return}
   let free=false;
-  if(SDK.name!=='none'){const before=state();const ok=await SDK.ad('rewarded',m=>adMuted=m);if(S!==lvl||state()!==before)return;free=!ok}
+  if(SDK.name!=='none'){const before=state();const ok=await SDK.ad('rewarded',setAdMuted);if(S!==lvl||state()!==before)return;free=!ok}
   S.hint=sol[0];SDK.play(true);bubble(free?T().freeHint:T().hintShow,3000);
 }
 function walkTo(c){
@@ -456,7 +547,7 @@ let advancing=false;
 async function next(){
   if(advancing)return;advancing=true;
   const r=result;close();
-  await SDK.ad('midgame',m=>adMuted=m);
+  await SDK.ad('midgame',setAdMuted);
   advancing=false;
   if(r.daily)load('campaign',resume());else if(r.last)load('daily');else load('campaign',r.no);
 }
@@ -572,16 +663,19 @@ document.addEventListener('click',e=>{
   else if(a==='mCamp')load('campaign',resume());else if(a==='mDaily')load('daily');
   else if(a==='list')showLevels();else if(a==='close')close();else if(a==='lv')load('campaign',+b.dataset.i);
   else if(a==='copy')copy(b);else if(a==='next')next();
-  else if(a==='mute'){mute=!mute;store.set('mute',mute);hud()}
+  else if(a==='mute'){mute=!mute;store.set('mute',mute);hud();syncMusic()}
+  else if(a==='music'){// 全部靜音中按音樂鈕＝解除靜音並開音樂
+    music=mute||!music;if(mute){mute=false;store.set('mute',mute)}store.set('music',music);hud();syncMusic()}
   else if(a==='lang'){lang=lang==='en'?'zh':'en';store.set('lang',lang);hud();bubble('');
     if(modalKind==='win')showWin();else if(modalKind==='levels')showLevels()}
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden){SDK.play(false);if(ac)ac.suspend()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){SDK.play(false);syncMusic();if(ac)ac.suspend()}else{if(ac&&unlocked)audio();syncMusic()}});
 new ResizeObserver(layout).observe(stage);
 addEventListener('resize',paintSky);paintSky();
 load('campaign',resume());
 requestAnimationFrame(frame);
-SDK.init();
+SDK.onMute=m=>{platformMuted=m;syncMusic()};
+SDK.init().then(syncMusic);
 
 </script>
 </body></html>
