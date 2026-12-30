@@ -10,6 +10,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--night);color:var(--cream);font-family:var(--round);user-select:none;-webkit-user-select:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #app{position:relative;display:flex;flex-direction:column;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top)}
 button{font:inherit;cursor:pointer;border:0;color:var(--ink);transition:transform .08s,box-shadow .08s,filter .15s}
@@ -34,19 +35,43 @@ header{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px
 #list{display:flex;align-items:center;gap:5px;background:var(--night-2);color:var(--cream);border-radius:13px;padding:0 11px;min-height:38px;font-size:13px;font-weight:700}
 #list svg{width:16px;height:16px}
 #stage{flex:1;min-height:0;position:relative;touch-action:none}#board{position:absolute;inset:0;width:100%;height:100%}
-#bubble{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:max-content;max-width:min(92%,420px);background:var(--cream);color:var(--ink);border-radius:18px;padding:9px 16px;font-size:14px;line-height:1.4;box-shadow:var(--lift);pointer-events:none;text-align:center;animation:pop .22s ease-out}
-#bubble::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--cream);border-bottom:0}
+#clerk{display:flex;align-items:center;gap:8px;width:100%;max-width:460px;margin:0 auto;padding:0 12px;min-height:86px;touch-action:none}
+#mascot{width:84px;height:92px;flex:none}
+#talk{flex:1;min-width:0;position:relative;background:var(--cream);color:var(--ink);border-radius:18px;padding:9px 14px;box-shadow:var(--lift)}
+#talk::before{content:'';position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:var(--cream);border-left:0}
+#bubble{font-size:14px;line-height:1.35;font-weight:700;min-height:38px;display:flex;align-items:center}
+#progress{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--wood-2);margin-top:4px}
+#progress i{flex:1;height:8px;border-radius:9px;background:var(--cream-2);overflow:hidden}
+#progress i b{display:block;height:100%;background:linear-gradient(90deg,#d98f3c,var(--lamp));transition:width .3s}
+#alert{position:absolute;left:8px;right:8px;bottom:6px;margin:auto;max-width:440px;display:flex;align-items:center;gap:10px;background:#b4483c;color:#fff;border-radius:16px;padding:8px 8px 8px 14px;font-size:14px;font-weight:800;box-shadow:var(--lift);animation:rise .3s;z-index:1}
+#alert span{flex:1}
+#rewind{min-height:42px;padding:0 18px;border-radius:99px;background:var(--lamp-2);font-weight:900;animation:beat .9s infinite alternate}
+#undo.urge{animation:beat .6s infinite alternate;background:var(--lamp)}
+@keyframes beat{to{box-shadow:0 0 0 5px rgba(255,223,158,.75)}}
 footer{display:flex;gap:12px;justify-content:center;padding:6px 14px;padding-bottom:max(20px,env(safe-area-inset-bottom))}
-#swipe{position:absolute;left:0;right:0;text-align:center;font-size:12px;line-height:18px;color:rgba(248,238,219,.75);pointer-events:none}
-#swipe.nofit{display:none}
 @media (max-width:419px){.stat.fire>[data-t]{display:none}}
 .k{flex:1;max-width:150px;display:flex;align-items:center;justify-content:center;gap:7px;min-height:50px;border-radius:99px;background:linear-gradient(#fdf6e8,var(--cream-2));box-shadow:var(--lift);font-weight:800}
 #hint{background:rgba(29,36,68,.85);border:1.5px solid var(--lamp);color:var(--lamp)}
 button.k:active,.round:active,#box button:active{transform:translateY(3px);box-shadow:0 0 0 var(--wood-2),0 2px 6px rgba(10,13,32,.35)}
 #keys{display:none;text-align:center;font-size:12px;color:rgba(248,238,219,.78);padding-bottom:8px;text-shadow:0 1px 3px var(--night-3),0 0 6px var(--night-3)}
-@media (hover:hover) and (min-width:700px){#keys{display:block}footer{padding-bottom:8px}#swipe{display:none}}
+@media (hover:hover) and (min-width:700px){#keys{display:block}footer{padding-bottom:8px}}
 @media (max-height:699px){#brand{display:none}header{gap:6px;padding-top:6px}}
-@media (max-height:520px){header{flex-direction:row;justify-content:center;padding:5px 8px 0;gap:10px}.bar{width:auto}.hud{width:auto;flex:1;min-height:40px;padding-block:2px}.tabs button{padding:5px 12px}.round{width:34px;height:34px}.stat{font-size:10px}.stat b{font-size:16px}footer{padding:2px 12px;padding-bottom:max(8px,env(safe-area-inset-bottom))}.k{min-height:40px}#keys{display:none}}
+@media (orientation:portrait) and (max-height:699px){#clerk{min-height:66px}#mascot{width:60px;height:66px}#bubble{font-size:13px;min-height:34px}}
+/* 橫式（含 16:9）：左側欄放資訊，棋盤吃滿高度 */
+@media (min-aspect-ratio:5/4){
+  #app{display:grid;grid-template-columns:minmax(264px,27%) 1fr;grid-template-rows:auto 1fr auto auto;max-width:1500px;margin:0 auto}
+  header{grid-area:1/1;padding:14px 12px 4px}
+  #clerk{grid-area:2/1;align-self:center;flex-direction:column;justify-content:center;max-width:340px}
+  #clerk #talk{flex:none;width:100%}#talk::before{display:none}
+  #mascot{width:150px;height:164px}
+  footer{grid-area:3/1;padding:6px 10px;gap:8px}
+  #keys{grid-area:4/1;padding:0 8px 10px}
+  #stage{grid-area:1/2/5/3}
+  .hud{flex-wrap:wrap;row-gap:4px}#title{flex:1 0 100%;text-align:center}
+}
+@media (min-aspect-ratio:5/4) and (max-height:620px){#mascot{width:96px;height:105px}#keys{display:none}}
+@media (min-aspect-ratio:5/4) and (max-height:520px){#brand{display:none}header{gap:5px;padding-top:6px}#mascot{display:none}#clerk{min-height:0}#talk{padding:6px 10px}#bubble{font-size:12px;min-height:32px}.round{width:32px;height:32px}.tabs button{padding:4px 10px;min-height:28px}.hud{min-height:0;padding-block:3px}#title{flex-basis:auto}.stat{font-size:10px;min-width:30px}.stat b{font-size:15px}.stat.fire>[data-t]{display:none}#list{min-height:30px;padding:0 8px}#list span{display:none}.k{min-height:40px;font-size:13px;gap:3px}.k svg{display:none}footer{padding-bottom:8px}}
+@media (max-width:359px){.hud{gap:4px;padding-left:9px}.stat{min-width:34px;font-size:10px}#title{font-size:13px}#list span{display:none}#list{padding:0 9px}.k{gap:4px;font-size:13px}}
 #modal{position:fixed;inset:0;background:rgba(17,22,48,.78);display:flex;padding:14px;overflow:auto;z-index:2}
 #box{margin:auto;width:100%;max-width:368px;background:var(--cream);color:var(--ink);border-radius:22px;padding:14px 16px 18px;text-align:center;display:flex;flex-direction:column;gap:9px;box-shadow:0 20px 60px rgba(0,0,0,.45);animation:rise .35s cubic-bezier(.2,1.3,.4,1)}
 #box h2{font-size:14px;color:var(--wood-2);letter-spacing:.02em}
@@ -61,6 +86,16 @@ pre{position:relative;background:#fffaf0;border-radius:12px;padding:12px 8px 8px
 #box button{min-height:46px;padding:0 14px;border-radius:99px;font-weight:800;background:var(--cream-2);box-shadow:var(--lift);margin-bottom:3px}
 #box button.big{background:var(--lamp);color:var(--night);font-weight:900}
 #box button.ghost{background:var(--cream);border:2px solid var(--wood)}
+#box h3{font-size:13px;color:var(--wood-2);margin-top:6px}
+.hats{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+#box .hats button{padding:0;border-radius:12px;min-height:54px}
+#box .hats button.on{outline:3px solid var(--night)}
+.hats canvas{width:44px;height:48px;display:block;margin:auto}
+#hatShow{width:130px;height:142px;align-self:center}
+.chap,.unlock{display:flex;flex-direction:column;align-items:center;gap:5px;background:#fffaf0;border-radius:14px;padding:8px;font-size:12px}
+.unlock{border:3px solid var(--lamp);font-size:14px}
+.dots{display:flex;gap:5px}.dots i{width:16px;height:16px;border-radius:50%;background:var(--cream-2)}.dots i.on{background:var(--lamp);box-shadow:inset 0 -3px 0 #d98f3c}
+#box .grid button.cur{outline:3px solid var(--night)}
 #box .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
 #box .grid button{padding:6px 0;border-radius:14px;min-height:56px;font-size:18px;background:linear-gradient(#fdf6e8,var(--cream-2))}
 .grid small{display:block;font-size:11px;color:#b96f1e;line-height:1.2}
@@ -71,6 +106,7 @@ pre{position:relative;background:#fffaf0;border-radius:12px;padding:12px 8px 8px
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
 <div id="app">
 <header>
 <canvas id="brand" role="img" aria-label="Bento Shift"></canvas>
@@ -78,7 +114,8 @@ pre{position:relative;background:#fffaf0;border-radius:12px;padding:12px 8px 8px
 <button class="round" id="lang" aria-label="language"></button><button class="round" id="music" aria-label="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path class="x" d="M3 3l18 18"/></svg></button><button class="round" id="mute" aria-label="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l5-4v14l-5-4H4z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
 <div class="hud"><span id="title"></span><span class="stat"><span data-t="moves"></span><b id="moves">0</b></span><span class="stat"><span data-t="pushes"></span><b id="pushes">0</b></span><span class="stat fire" aria-label="streak"><span data-t="nights"></span><b><svg class="flame" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1c1 4 6 5 6 10a6 6 0 0 1-12 0c0-3 2-4 2.500-6C6 7 6 8 7 8c1-2 0-4 1-7z"/></svg><span id="streak">0</span></b></span><button id="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span data-t="levels"></span></button></div>
 </header>
-<main id="stage"><canvas id="board"></canvas><div id="swipe" data-t="swipe"></div><div id="bubble" hidden></div></main>
+<main id="stage"><canvas id="board"></canvas><div id="alert" role="alert" hidden><span data-t="stuckNow"></span><button id="rewind" data-t="rewind"></button></div></main>
+<div id="clerk"><canvas id="mascot" aria-hidden="true"></canvas><div id="talk"><div id="bubble" aria-live="polite"></div><div id="progress"></div></div></div>
 <footer><button class="k" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h11a5 5 0 0 1 0 10h-2"/></svg><span data-t="undo"></span></button><button class="k" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M18 2v5h-5"/></svg><span data-t="restart"></span></button><button class="k" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 11c.5.500.5 1 .5 1h6s0-.500.5-1A6 6 0 0 0 12 3z"/></svg><span data-t="hint"></span></button></footer>
 <div id="keys" data-t="keys"></div>
 </div>
@@ -86,12 +123,20 @@ pre{position:relative;background:#fffaf0;border-radius:12px;padding:12px 8px 8px
 <script>
 'use strict';
 const DEFAULT_SDK="none";
-const LEVELS=[{"id":"c01","type":"campaign","width":8,"height":7,"grid":["########","#####..#","###*...#","###....#","#.$....#","#.@#...#","########"],"optimal_pushes":5,"optimal_moves":13},{"id":"c02","type":"campaign","width":8,"height":7,"grid":["########","#.*....#","#......#","#......#","###..$.#","####.@.#","########"],"optimal_pushes":6,"optimal_moves":8},{"id":"c03","type":"campaign","width":8,"height":8,"grid":["########","#..#...#","#..$...#","#...$.*#","#...####","#@..#..#","#*.....#","########"],"optimal_pushes":8,"optimal_moves":16},{"id":"c04","type":"campaign","width":7,"height":8,"grid":["#######","#..@..#","#.$$..#","#..#..#","#....##","#..####","#**####","#######"],"optimal_pushes":10,"optimal_moves":18},{"id":"c05","type":"campaign","width":8,"height":7,"grid":["########","#.*...*#","#.#....#","#..#...#","#..$$..#","#.....@#","########"],"optimal_pushes":11,"optimal_moves":23},{"id":"c06","type":"campaign","width":8,"height":7,"grid":["########","#.....*#","#*#....#","#$..#..#","#..$.#.#","#..#@..#","########"],"optimal_pushes":13,"optimal_moves":65},{"id":"c07","type":"campaign","width":9,"height":8,"grid":["#########","#.$..*.*#","#..#....#","#....#.*#","##$..$..#","##....#.#","##..@...#","#########"],"optimal_pushes":14,"optimal_moves":37},{"id":"c08","type":"campaign","width":9,"height":7,"grid":["#########","#*..#..##","#......*#","#..#..#.#","#.$@$...#","###*$.###","#########"],"optimal_pushes":16,"optimal_moves":35},{"id":"c09","type":"campaign","width":9,"height":7,"grid":["#########","#@..#..*#","#..$.$..#","#*..#...#","##..#*.$#","#####...#","#########"],"optimal_pushes":18,"optimal_moves":38},{"id":"c10","type":"campaign","width":9,"height":8,"grid":["#########","#*......#","#.#.#.#*#","#.......#","##$#..#.#","#.$.....#","#@$.*.###","#########"],"optimal_pushes":20,"optimal_moves":57},{"id":"c11","type":"campaign","width":9,"height":8,"grid":["#########","#....$*.#","#.#.$#..#","#*...####","#...@####","#*#.$...#","#...#...#","#########"],"optimal_pushes":22,"optimal_moves":61},{"id":"c12","type":"campaign","width":10,"height":8,"grid":["##########","###..#####","###.$..$.#","#.....#..#","#.$.@.#*##","#..#...*.#","#.......*#","##########"],"optimal_pushes":24,"optimal_moves":59},{"id":"c13","type":"campaign","width":9,"height":7,"grid":["#########","######..#","######.*#","#.$.$.$.#","#.....*$#","#...*@*.#","#########"],"optimal_pushes":27,"optimal_moves":91},{"id":"c14","type":"campaign","width":10,"height":7,"grid":["##########","#***...###","#...*.$$.#","#.....$..#","######.$@#","######...#","##########"],"optimal_pushes":30,"optimal_moves":75},{"id":"c15","type":"campaign","width":10,"height":7,"grid":["##########","##..#*...#","##..$.$..#","#*.#.$.###","#.....$###","#.@.**.###","##########"],"optimal_pushes":33,"optimal_moves":70},{"id":"d001","type":"daily","width":8,"height":8,"grid":["########","#.....##","#*...$##","#..*#..#","#.....@#","#....$##","#.....##","########"],"optimal_pushes":12,"optimal_moves":38},{"id":"d002","type":"daily","width":8,"height":8,"grid":["########","##....*#","#..#$..#","#..#...#","####...#","#.$..@.#","#.....*#","########"],"optimal_pushes":14,"optimal_moves":27},{"id":"d003","type":"daily","width":9,"height":8,"grid":["#########","#...#####","#..$.####","##$..#.*#","#@$.....#","#*......#","#..*....#","#########"],"optimal_pushes":15,"optimal_moves":30},{"id":"d004","type":"daily","width":9,"height":8,"grid":["#########","##.*.$..#","#..#..$.#","#..*##..#","##...@.##","#..##.$.#","#.*.....#","#########"],"optimal_pushes":17,"optimal_moves":64},{"id":"d005","type":"daily","width":9,"height":8,"grid":["#########","#@.######","#..###..#","##$$.$..#","#*......#","#.......#","###.*#.*#","#########"],"optimal_pushes":19,"optimal_moves":38},{"id":"d006","type":"daily","width":10,"height":8,"grid":["##########","######..*#","####.....#","###...#..#","#*$$.@#*##","#.$.....##","#......###","##########"],"optimal_pushes":21,"optimal_moves":45},{"id":"d007","type":"daily","width":9,"height":8,"grid":["#########","###....*#","#.$.....#","#@$.$*#*#","###..#..#","####$...#","####...*#","#########"],"optimal_pushes":24,"optimal_moves":49},{"id":"d008","type":"daily","width":8,"height":7,"grid":["########","#..*####","#*....##","#....$.#","#..##$.#","#####.@#","########"],"optimal_pushes":12,"optimal_moves":35},{"id":"d009","type":"daily","width":8,"height":8,"grid":["########","####..*#","#....@.#","#...#.*#","#..#..##","##$.$..#","##.....#","########"],"optimal_pushes":14,"optimal_moves":37},{"id":"d010","type":"daily","width":8,"height":8,"grid":["########","#...*.*#","#.#...*#","#.$...##","##..$.##","##.$#.##","##@...##","########"],"optimal_pushes":15,"optimal_moves":41},{"id":"d011","type":"daily","width":9,"height":8,"grid":["#########","#.$..*###","#*...$###","#@......#","#*..#...#","#...#.$.#","#.......#","#########"],"optimal_pushes":17,"optimal_moves":47},{"id":"d012","type":"daily","width":9,"height":8,"grid":["#########","#**.....#","#....@..#","##.....*#","##.$$$..#","###...###","###..####","#########"],"optimal_pushes":19,"optimal_moves":42},{"id":"d013","type":"daily","width":10,"height":8,"grid":["##########","###..#####","#...$#####","#.$$.....#","#.#.#@...#","#......*.#","#.*.....*#","##########"],"optimal_pushes":21,"optimal_moves":58},{"id":"d014","type":"daily","width":8,"height":8,"grid":["########","#*$*..##","#.#...##","#.$$...#","#@#....#","#..#$..#","#*..*###","########"],"optimal_pushes":24,"optimal_moves":68},{"id":"d015","type":"daily","width":7,"height":8,"grid":["#######","###..##","###.$.#","##.$.@#","#*....#","#.....#","#*....#","#######"],"optimal_pushes":12,"optimal_moves":30},{"id":"d016","type":"daily","width":8,"height":8,"grid":["########","##.@...#","##.#..*#","#....#*#","#.#....#","#.$$...#","#......#","########"],"optimal_pushes":14,"optimal_moves":40},{"id":"d017","type":"daily","width":9,"height":8,"grid":["#########","#.@.#####","#...$.###","#..$..###","#.#...**#","#..####.#","##.$...*#","#########"],"optimal_pushes":15,"optimal_moves":45},{"id":"d018","type":"daily","width":10,"height":7,"grid":["##########","##..@...##","##$#.....#","#.$......#","#.$....#.#","#.*.#..**#","##########"],"optimal_pushes":17,"optimal_moves":39},{"id":"d019","type":"daily","width":9,"height":8,"grid":["#########","###.....#","#.$.....#","#*.$.#*.#","#..###..#","#....$@*#","#..#..###","#########"],"optimal_pushes":19,"optimal_moves":40},{"id":"d020","type":"daily","width":9,"height":7,"grid":["#########","######..#","##.$.$.@#","##....$.#","#.*.*..##","#*...####","#########"],"optimal_pushes":21,"optimal_moves":54},{"id":"d021","type":"daily","width":7,"height":9,"grid":["#######","##..@*#","##$*.*#","##.$###","#.$...#","#..$..#","#.....#","###..*#","#######"],"optimal_pushes":24,"optimal_moves":60},{"id":"d022","type":"daily","width":7,"height":8,"grid":["#######","#.....#","#.*.$@#","##.#.##","#....##","#..#$##","#..*.##","#######"],"optimal_pushes":12,"optimal_moves":34},{"id":"d023","type":"daily","width":8,"height":8,"grid":["########","#*....##","#......#","#*#....#","#.$...##","##..#$.#","#####@.#","########"],"optimal_pushes":14,"optimal_moves":30},{"id":"d024","type":"daily","width":9,"height":8,"grid":["#########","###..#.*#","#.......#","#.##....#","#.$..*..#","#.$$...##","#..#@*.##","#########"],"optimal_pushes":15,"optimal_moves":43},{"id":"d025","type":"daily","width":9,"height":8,"grid":["#########","#......##","#.$..@$##","#..#.#..#","#......*#","##$..*..#","##.....*#","#########"],"optimal_pushes":17,"optimal_moves":40},{"id":"d026","type":"daily","width":9,"height":8,"grid":["#########","##......#","#@$$....#","#.$....*#","##....#.#","####.*..#","#####..*#","#########"],"optimal_pushes":19,"optimal_moves":38},{"id":"d027","type":"daily","width":10,"height":8,"grid":["##########","##..######","#*.*.#...#","#....$...#","#.....####","#..@.$####","#.$..*####","##########"],"optimal_pushes":21,"optimal_moves":44},{"id":"d028","type":"daily","width":7,"height":9,"grid":["#######","#*..###","#...###","#*..###","#..$###","#@$$..#","#*.$*.#","#...###","#######"],"optimal_pushes":24,"optimal_moves":51},{"id":"d029","type":"daily","width":8,"height":8,"grid":["########","##....##","##$$..##","##....##","##....*#","#.....*#","#....@.#","########"],"optimal_pushes":12,"optimal_moves":29},{"id":"d030","type":"daily","width":8,"height":8,"grid":["########","##...*.#","##.*...#","##$....#","#..#@..#","#..$...#","#......#","########"],"optimal_pushes":14,"optimal_moves":28}];
-const TEXT={"en":{"name":"Bento Shift","camp":"Story","daily":"Daily","moves":"Moves","pushes":"Pushes","levels":"Levels","nights":"Streak","undo":"Undo","restart":"Restart","hint":"Hint","close":"Close","keys":"Arrows / WASD move · Z undo · R restart · H hint","swipe":"Swipe to move","levelNo":"Shift {n}/{t}","dailyNo":"Daily #{n}","log":"BENTO SHIFT · 3:00 AM LOG","rank":{"S":"STAR CLERK","A":"OFF ON TIME","B":"SURVIVED"},"summary":"{p} pushes (par {o}) · {m} moves","copy":"Copy spoiler-free card","copied":"Copied!","copyFail":"Select the text to copy","again":"Beat par","next":"Next shift","toCamp":"Story mode","toDaily":"Play the daily","cardDaily":"🐱 Bento Shift Daily #{n}","cardLevel":"🐱 Bento Shift — Shift {n}","cardStat":"📦 {p} pushes (par {o}) · {m} moves","cardStreak":"🔥 {s}-night streak","noSolve":"No way out from here. Try Undo or Restart.","tooHard":"Too tangled to work out. Try Restart.","freeHint":"No ad right now — this hint is on the house!","hintShow":"Push the glowing box this way.","clear":{"S":["Purr-fect shift. You just earned an extra tin of tuna.","Zero wasted moves—even the security camera is impressed.","Neatly stacked, zero chaos. Are you sure you're actually a cat?","Record speed. Time to nap behind the register for five minutes."],"A":["A few extra steps, but hey, you're paid by the hour.","Boxes are in place. Morning crew won't complain—probably.","Not the fastest paw in the aisle, still clocked out alive."],"B":["The sun is coming up and the bento is almost expired.","You walked a marathon inside a 3 AM convenience store.","Messy route, intact lunchboxes. Honestly, that counts as a win."]},"stuck":["Meow… that box is cornered. Hit Undo and pretend it never happened.","Stop. One more push like that and you're buying the expired bento.","Corners are black holes for lunchboxes.","Those boxes are stuck together. Deep breath, then Restart.","Don't force it. Which box needs to move out of the way first?","Life is hard. Undo takes one second.","Third lap of the same aisle. Iced coffee break?","Think of the targets as the checkout: clear the way first.","Being stuck is fine. Night shifts are long.","Psst: sometimes you step back to get the box through."],"intro":["The delivery truck just left. Light load — wake up slowly.","Quiet Tuesday. Finish these and go listen to the freezer hum.","Extra stock and narrow aisles. Mind the corners.","Tonight's boxes are placed weirdly. The driver did this on purpose.","Friday crowd incoming. Restock while the door is quiet.","Weekend rush! The fridge is bare. Survive this and rest.","Sunday finale: four boxes. Two free rice balls if you finish."]},"zh":{"name":"倉庫飯","camp":"主線","daily":"每日","moves":"步數","pushes":"推箱","levels":"選關","nights":"連勝","undo":"悔棋","restart":"重來","hint":"提示","close":"關閉","keys":"方向鍵／WASD 移動 · Z 悔棋 · R 重來 · H 提示","swipe":"滑動移動","levelNo":"主線 {n}/{t}","dailyNo":"今日大夜 #{n}","log":"倉庫飯 24H・大夜補貨明細","rank":{"S":"神手倉管","A":"準時下班","B":"勉強交接"},"summary":"推箱 {p} 步（最優 {o}）｜移動 {m} 步","copy":"複製不劇透戰績卡","copied":"已複製！去貼給朋友看","copyFail":"請長按文字自行複製","again":"再拚最優解","next":"下一關","toCamp":"回主線","toDaily":"去玩每日一題","cardDaily":"🐱 倉庫飯 #{n}｜大夜班打卡","cardLevel":"🐱 倉庫飯｜主線第 {n} 關","cardStat":"📦 推了 {p} 步（最優 {o}）· 移動 {m} 步","cardStreak":"🔥 連續上班 {s} 天","noSolve":"這個局面過不了了，按悔棋或重來吧。","tooHard":"這盤面太亂，算不出來，按重來吧。","freeHint":"現在沒有廣告，這次提示免費送你！","hintShow":"把發亮的便當往箭頭方向推。","clear":{"S":["推這麼順，你是前世在物流中心打工的貓？","店長看監視器看到流淚，決定口頭嘉獎。","零失誤，今晚報廢的御飯糰隨你挑兩顆。","這手速，早班進來以為昨晚沒出過貨。","一格都沒多走，你比超商冷氣還省電。","便當整齊到像用尺量過，強迫症貓咪給過。","這效率，再推兩箱就能提早去櫃檯睡覺了。","刷條碼都沒你快，今晚時薪應該要加倍。","神手降臨，連茶葉蛋都在鍋裡幫你鼓掌。","完美的補貨動線，恭喜獲得提早放空五分鐘。"],"A":["多繞了兩步，但反正時薪照算，不虧。","勉強及格，早班大概只會碎念三分鐘。","箱子有進櫃就好，細節留給明天的自己。","不算快也不算慢，標準大夜班省力模式。","便當有點歪，貼張六五折貼紙就能遮住了。","剛剛好像發呆了一下，還好監視器畫質很糊。","有補完就是好貓，去後面喝口大冰拿喘一下。","中間繞了一小圈，當作凌晨順便練核心。","雖然不是最優解，但這個時間點活著就好。","這班平安下莊，沒被客人問有沒有賣郵票。"],"B":["推到天都亮了，便當還沒上架就快過期。","剛剛那個死角，連貓都想直接原地離職。","步數多到可以跑馬拉松，但你只在貨架間繞。","微波爐都叮完五輪了，箱子終於塞進去了。","這盤推完手好酸，可以改去補吸管就好嗎？","早班已經在門口打卡了，你才剛把最後一箱推好。","悔棋按到快壞掉，好險店長沒算你按鍵費。","這路線曲折到像結帳時臨時說要載具加統編。","終於過了，便當裡的荷包蛋都被你震成炒蛋。","硬推也是推，天亮前補完都算沒有遲交。"]},"stuck":["喵……這箱卡進牆角了，按悔棋假裝沒發生過。","停一下，這步再推下去明天就要買自己的報廢。","牆角是便當的黑洞，進去就出不來了喔。","這兩箱黏在一起了，建議深呼吸按個重來。","別硬推，先想想哪一箱要先讓路。","貓生很難，但按一下悔棋只要一秒。","你已經在同條走道來回三趟了，要喝大冰拿嗎？","把目標格看成結帳櫃檯，先清出動線再說。","卡住不丟臉，大夜班本來就是慢慢熬到天亮。","偷偷說：有時候先退一步，箱子才過得去。"],"intro":["凌晨兩點物流車剛走，今天箱子不多，先慢慢推醒。","週二大夜最安靜，補完這批就能去聽冷凍庫嗡嗡叫。","小週末前夕鮮食加量，走道有點窄，小心別卡牆角。","今晚這批便當擺得很刁鑽，物流司機絕對是故意的。","週五深夜酒客快來了，趁門口還安靜快把貨櫃補滿。","週末大補貨！鮮食櫃空到發亮，這班撐過去就休假了。","週日壓軸大夜班，四箱全上，推完直接領兩顆報廢御飯糰。"]}};
+const LEVELS=[{"id":"t1","type":"campaign","width":7,"height":5,"grid":["#######","#.....#","#@.$.*#","#.....#","#######"],"optimal_pushes":2,"optimal_moves":3},{"id":"t2","type":"campaign","width":7,"height":6,"grid":["#######","#.....#","#.@$..#","#.....#","#...*.#","#######"],"optimal_pushes":3,"optimal_moves":5},{"id":"t3","type":"campaign","width":8,"height":6,"grid":["########","#...*..#","#......#","#@.$$..#","#....*.#","########"],"optimal_pushes":5,"optimal_moves":10},{"id":"c01","type":"campaign","width":8,"height":7,"grid":["########","#####..#","###*...#","###....#","#.$....#","#.@#...#","########"],"optimal_pushes":5,"optimal_moves":13},{"id":"c02","type":"campaign","width":8,"height":7,"grid":["########","#.*....#","#......#","#......#","###..$.#","####.@.#","########"],"optimal_pushes":6,"optimal_moves":8},{"id":"n06","type":"campaign","width":8,"height":8,"grid":["########","#*...###","#.....##","#......#","###..#.#","##..$..#","##....@#","########"],"optimal_pushes":7,"optimal_moves":13},{"id":"c03","type":"campaign","width":8,"height":8,"grid":["########","#..#...#","#..$...#","#...$.*#","#...####","#@..#..#","#*.....#","########"],"optimal_pushes":8,"optimal_moves":16},{"id":"n08","type":"campaign","width":7,"height":8,"grid":["#######","#..*.*#","#@....#","#.$..##","#.$..##","#....##","#...###","#######"],"optimal_pushes":9,"optimal_moves":18},{"id":"c04","type":"campaign","width":7,"height":8,"grid":["#######","#..@..#","#.$$..#","#..#..#","#....##","#..####","#**####","#######"],"optimal_pushes":10,"optimal_moves":18},{"id":"n10","type":"campaign","width":7,"height":8,"grid":["#######","##....#","##$$..#","#.....#","#.....#","#.....#","#**@..#","#######"],"optimal_pushes":10,"optimal_moves":25},{"id":"n11","type":"campaign","width":7,"height":7,"grid":["#######","#*...##","#.$.@.#","##$...#","#..##.#","#....*#","#######"],"optimal_pushes":9,"optimal_moves":21},{"id":"c05","type":"campaign","width":8,"height":7,"grid":["########","#.*...*#","#.#....#","#..#...#","#..$$..#","#.....@#","########"],"optimal_pushes":11,"optimal_moves":23},{"id":"n13","type":"campaign","width":8,"height":8,"grid":["########","#..##*@#","#..##$.#","#*....##","#......#","#...$#.#","##.....#","########"],"optimal_pushes":12,"optimal_moves":32},{"id":"n14","type":"campaign","width":9,"height":7,"grid":["#########","####...*#","#*...$@*#","#.#.$#..#","#...$.#.#","#...#...#","#########"],"optimal_pushes":12,"optimal_moves":32},{"id":"c06","type":"campaign","width":8,"height":7,"grid":["########","#.....*#","#*#....#","#$..#..#","#..$.#.#","#..#@..#","########"],"optimal_pushes":13,"optimal_moves":65},{"id":"n16","type":"campaign","width":9,"height":8,"grid":["#########","#.......#","#@$..*.*#","#.$.....#","#####...#","####...$#","####..*.#","#########"],"optimal_pushes":13,"optimal_moves":30},{"id":"c07","type":"campaign","width":9,"height":8,"grid":["#########","#.$..*.*#","#..#....#","#....#.*#","##$..$..#","##....#.#","##..@...#","#########"],"optimal_pushes":14,"optimal_moves":37},{"id":"n18","type":"campaign","width":8,"height":8,"grid":["########","##.....#","##..#$.#","#....$.#","#..#.#.#","#.....@#","#*.*...#","########"],"optimal_pushes":15,"optimal_moves":41},{"id":"n19","type":"campaign","width":10,"height":8,"grid":["##########","#.$@*#...#","#.#$$....#","#.....*..#","####..#..#","#####...*#","#####....#","##########"],"optimal_pushes":15,"optimal_moves":36},{"id":"c08","type":"campaign","width":9,"height":7,"grid":["#########","#*..#..##","#......*#","#..#..#.#","#.$@$...#","###*$.###","#########"],"optimal_pushes":16,"optimal_moves":35},{"id":"n21","type":"campaign","width":10,"height":7,"grid":["##########","###.....*#","#*.......#","#.$$#$.@.#","##.......#","####..#.*#","##########"],"optimal_pushes":14,"optimal_moves":36},{"id":"n22","type":"campaign","width":10,"height":8,"grid":["##########","#...#..###","#...*..###","#*...*..##","###....$##","###..$$..#","#####.@..#","##########"],"optimal_pushes":16,"optimal_moves":35},{"id":"n23","type":"campaign","width":10,"height":8,"grid":["##########","#..#######","#*.$..$..#","#..@#....#","##$.*....#","#..##.*..#","#......###","##########"],"optimal_pushes":17,"optimal_moves":57},{"id":"c09","type":"campaign","width":9,"height":7,"grid":["#########","#@..#..*#","#..$.$..#","#*..#...#","##..#*.$#","#####...#","#########"],"optimal_pushes":18,"optimal_moves":38},{"id":"n25","type":"campaign","width":8,"height":8,"grid":["########","##**..##","##..$.##","###.####","#@.$...#","#......#","#..#####","########"],"optimal_pushes":18,"optimal_moves":46},{"id":"n26","type":"campaign","width":10,"height":7,"grid":["##########","#...*...##","#.##....*#","#....*#..#","##.$..$$.#","#######.@#","##########"],"optimal_pushes":19,"optimal_moves":46},{"id":"c10","type":"campaign","width":9,"height":8,"grid":["#########","#*......#","#.#.#.#*#","#.......#","##$#..#.#","#.$.....#","#@$.*.###","#########"],"optimal_pushes":20,"optimal_moves":57},{"id":"n28","type":"campaign","width":10,"height":8,"grid":["##########","#...#..###","#**.....*#","#..$#....#","###.#...##","###@$$..##","####...###","##########"],"optimal_pushes":20,"optimal_moves":39},{"id":"n29","type":"campaign","width":9,"height":8,"grid":["#########","#.$....*#","#*...#.@#","###.....#","##.$###.#","##.$..#*#","##......#","#########"],"optimal_pushes":21,"optimal_moves":66},{"id":"n30","type":"campaign","width":9,"height":8,"grid":["#########","#####..##","#..#...##","#.....$##","#*.*.#@##","##..$*$.#","##.$...*#","#########"],"optimal_pushes":21,"optimal_moves":72},{"id":"n31","type":"campaign","width":9,"height":8,"grid":["#########","#*.######","#.....###","#..#..###","#....####","#*#.$$@.#","#....*$.#","#########"],"optimal_pushes":18,"optimal_moves":38},{"id":"c11","type":"campaign","width":9,"height":8,"grid":["#########","#....$*.#","#.#.$#..#","#*...####","#...@####","#*#.$...#","#...#...#","#########"],"optimal_pushes":22,"optimal_moves":61},{"id":"n33","type":"campaign","width":10,"height":8,"grid":["##########","#@*.##*..#","#..$#....#","#*.$.....#","#..#.$...#","#..###...#","######...#","##########"],"optimal_pushes":22,"optimal_moves":50},{"id":"n34","type":"campaign","width":9,"height":8,"grid":["#########","#......*#","#*.###..#","#*..#...#","#.@....##","#.$.$$.##","#####..##","#########"],"optimal_pushes":23,"optimal_moves":63},{"id":"c12","type":"campaign","width":10,"height":8,"grid":["##########","###..#####","###.$..$.#","#.....#..#","#.$.@.#*##","#..#...*.#","#.......*#","##########"],"optimal_pushes":24,"optimal_moves":59},{"id":"n36","type":"campaign","width":8,"height":9,"grid":["########","#*..####","#@..####","#**.#..#","#..$$..#","#*$....#","#.#$.###","#...####","########"],"optimal_pushes":24,"optimal_moves":61},{"id":"n37","type":"campaign","width":9,"height":8,"grid":["#########","#####...#","#.$.$$..#","#.....@.#","#..#...##","#...##.##","#*.*..*##","#########"],"optimal_pushes":25,"optimal_moves":61},{"id":"n38","type":"campaign","width":10,"height":8,"grid":["##########","#.*#######","#.......##","#*.#.#.$##","#..#....##","##.#...$@#","##*....$.#","##########"],"optimal_pushes":26,"optimal_moves":74},{"id":"c13","type":"campaign","width":9,"height":7,"grid":["#########","######..#","######.*#","#.$.$.$.#","#.....*$#","#...*@*.#","#########"],"optimal_pushes":27,"optimal_moves":91},{"id":"n40","type":"campaign","width":8,"height":9,"grid":["########","#*.@####","#**.####","#..$####","#..$...#","#.*#.#.#","##.$.$.#","####...#","########"],"optimal_pushes":27,"optimal_moves":94},{"id":"n41","type":"campaign","width":10,"height":8,"grid":["##########","##*.#..###","#...*..###","#...##.$.#","##...#$@.#","###...$..#","###*...###","##########"],"optimal_pushes":23,"optimal_moves":76},{"id":"n42","type":"campaign","width":8,"height":9,"grid":["########","#..*..##","#..#*$##","##.#..##","##.*.$##","##....##","##...$@#","##..$*.#","########"],"optimal_pushes":25,"optimal_moves":63},{"id":"n43","type":"campaign","width":10,"height":7,"grid":["##########","###..**###","###....*.#","#.$$.*...#","#..$..$.##","##@.######","##########"],"optimal_pushes":26,"optimal_moves":64},{"id":"n44","type":"campaign","width":10,"height":7,"grid":["##########","#...#..**#","#.$......#","###.#..#.#","#@$..#...#","#*$......#","##########"],"optimal_pushes":28,"optimal_moves":68},{"id":"n46","type":"campaign","width":10,"height":7,"grid":["##########","#####...##","#####..*##","#...$.$$*#","#...#.$.@#","#...##.**#","##########"],"optimal_pushes":29,"optimal_moves":61},{"id":"c14","type":"campaign","width":10,"height":7,"grid":["##########","#***...###","#...*.$$.#","#.....$..#","######.$@#","######...#","##########"],"optimal_pushes":30,"optimal_moves":75},{"id":"n47","type":"campaign","width":10,"height":8,"grid":["##########","#...##...#","#.$.##$.*#","##..$....#","##..###@*#","#...###..#","#*..###..#","##########"],"optimal_pushes":30,"optimal_moves":72},{"id":"n48","type":"campaign","width":9,"height":8,"grid":["#########","###.*...#","##......#","#..#...*#","#..$.#**#","#.$$$####","##.@.####","#########"],"optimal_pushes":31,"optimal_moves":80},{"id":"n49","type":"campaign","width":10,"height":8,"grid":["##########","#####.@.*#","#####$$..#","#####....#","#####$*.##","#....$*.##","#...#.*###","##########"],"optimal_pushes":32,"optimal_moves":79},{"id":"c15","type":"campaign","width":10,"height":7,"grid":["##########","##..#*...#","##..$.$..#","#*.#.$.###","#.....$###","#.@.**.###","##########"],"optimal_pushes":33,"optimal_moves":70},{"id":"d001","type":"daily","width":8,"height":8,"grid":["########","#.....##","#*...$##","#..*#..#","#.....@#","#....$##","#.....##","########"],"optimal_pushes":12,"optimal_moves":38},{"id":"d002","type":"daily","width":8,"height":8,"grid":["########","##....*#","#..#$..#","#..#...#","####...#","#.$..@.#","#.....*#","########"],"optimal_pushes":14,"optimal_moves":27},{"id":"d003","type":"daily","width":9,"height":8,"grid":["#########","#...#####","#..$.####","##$..#.*#","#@$.....#","#*......#","#..*....#","#########"],"optimal_pushes":15,"optimal_moves":30},{"id":"d004","type":"daily","width":9,"height":8,"grid":["#########","##.*.$..#","#..#..$.#","#..*##..#","##...@.##","#..##.$.#","#.*.....#","#########"],"optimal_pushes":17,"optimal_moves":64},{"id":"d005","type":"daily","width":9,"height":8,"grid":["#########","#@.######","#..###..#","##$$.$..#","#*......#","#.......#","###.*#.*#","#########"],"optimal_pushes":19,"optimal_moves":38},{"id":"d006","type":"daily","width":10,"height":8,"grid":["##########","######..*#","####.....#","###...#..#","#*$$.@#*##","#.$.....##","#......###","##########"],"optimal_pushes":21,"optimal_moves":45},{"id":"d007","type":"daily","width":9,"height":8,"grid":["#########","###....*#","#.$.....#","#@$.$*#*#","###..#..#","####$...#","####...*#","#########"],"optimal_pushes":24,"optimal_moves":49},{"id":"d008","type":"daily","width":8,"height":7,"grid":["########","#..*####","#*....##","#....$.#","#..##$.#","#####.@#","########"],"optimal_pushes":12,"optimal_moves":35},{"id":"d009","type":"daily","width":8,"height":8,"grid":["########","####..*#","#....@.#","#...#.*#","#..#..##","##$.$..#","##.....#","########"],"optimal_pushes":14,"optimal_moves":37},{"id":"d010","type":"daily","width":8,"height":8,"grid":["########","#...*.*#","#.#...*#","#.$...##","##..$.##","##.$#.##","##@...##","########"],"optimal_pushes":15,"optimal_moves":41},{"id":"d011","type":"daily","width":9,"height":8,"grid":["#########","#.$..*###","#*...$###","#@......#","#*..#...#","#...#.$.#","#.......#","#########"],"optimal_pushes":17,"optimal_moves":47},{"id":"d012","type":"daily","width":9,"height":8,"grid":["#########","#**.....#","#....@..#","##.....*#","##.$$$..#","###...###","###..####","#########"],"optimal_pushes":19,"optimal_moves":42},{"id":"d013","type":"daily","width":10,"height":8,"grid":["##########","###..#####","#...$#####","#.$$.....#","#.#.#@...#","#......*.#","#.*.....*#","##########"],"optimal_pushes":21,"optimal_moves":58},{"id":"d014","type":"daily","width":8,"height":8,"grid":["########","#*$*..##","#.#...##","#.$$...#","#@#....#","#..#$..#","#*..*###","########"],"optimal_pushes":24,"optimal_moves":68},{"id":"d015","type":"daily","width":7,"height":8,"grid":["#######","###..##","###.$.#","##.$.@#","#*....#","#.....#","#*....#","#######"],"optimal_pushes":12,"optimal_moves":30},{"id":"d016","type":"daily","width":8,"height":8,"grid":["########","##.@...#","##.#..*#","#....#*#","#.#....#","#.$$...#","#......#","########"],"optimal_pushes":14,"optimal_moves":40},{"id":"d017","type":"daily","width":9,"height":8,"grid":["#########","#.@.#####","#...$.###","#..$..###","#.#...**#","#..####.#","##.$...*#","#########"],"optimal_pushes":15,"optimal_moves":45},{"id":"d018","type":"daily","width":10,"height":7,"grid":["##########","##..@...##","##$#.....#","#.$......#","#.$....#.#","#.*.#..**#","##########"],"optimal_pushes":17,"optimal_moves":39},{"id":"d019","type":"daily","width":9,"height":8,"grid":["#########","###.....#","#.$.....#","#*.$.#*.#","#..###..#","#....$@*#","#..#..###","#########"],"optimal_pushes":19,"optimal_moves":40},{"id":"d020","type":"daily","width":9,"height":7,"grid":["#########","######..#","##.$.$.@#","##....$.#","#.*.*..##","#*...####","#########"],"optimal_pushes":21,"optimal_moves":54},{"id":"d021","type":"daily","width":7,"height":9,"grid":["#######","##..@*#","##$*.*#","##.$###","#.$...#","#..$..#","#.....#","###..*#","#######"],"optimal_pushes":24,"optimal_moves":60},{"id":"d022","type":"daily","width":7,"height":8,"grid":["#######","#.....#","#.*.$@#","##.#.##","#....##","#..#$##","#..*.##","#######"],"optimal_pushes":12,"optimal_moves":34},{"id":"d023","type":"daily","width":8,"height":8,"grid":["########","#*....##","#......#","#*#....#","#.$...##","##..#$.#","#####@.#","########"],"optimal_pushes":14,"optimal_moves":30},{"id":"d024","type":"daily","width":9,"height":8,"grid":["#########","###..#.*#","#.......#","#.##....#","#.$..*..#","#.$$...##","#..#@*.##","#########"],"optimal_pushes":15,"optimal_moves":43},{"id":"d025","type":"daily","width":9,"height":8,"grid":["#########","#......##","#.$..@$##","#..#.#..#","#......*#","##$..*..#","##.....*#","#########"],"optimal_pushes":17,"optimal_moves":40},{"id":"d026","type":"daily","width":9,"height":8,"grid":["#########","##......#","#@$$....#","#.$....*#","##....#.#","####.*..#","#####..*#","#########"],"optimal_pushes":19,"optimal_moves":38},{"id":"d027","type":"daily","width":10,"height":8,"grid":["##########","##..######","#*.*.#...#","#....$...#","#.....####","#..@.$####","#.$..*####","##########"],"optimal_pushes":21,"optimal_moves":44},{"id":"d028","type":"daily","width":7,"height":9,"grid":["#######","#*..###","#...###","#*..###","#..$###","#@$$..#","#*.$*.#","#...###","#######"],"optimal_pushes":24,"optimal_moves":51},{"id":"d029","type":"daily","width":8,"height":8,"grid":["########","##....##","##$$..##","##....##","##....*#","#.....*#","#....@.#","########"],"optimal_pushes":12,"optimal_moves":29},{"id":"d030","type":"daily","width":8,"height":8,"grid":["########","##...*.#","##.*...#","##$....#","#..#@..#","#..$...#","#......#","########"],"optimal_pushes":14,"optimal_moves":28}];
+const TEXT={"en":{"name":"Bento Shift","camp":"Story","daily":"Daily","moves":"Moves","pushes":"Pushes","levels":"Levels","nights":"Streak","undo":"Undo","restart":"Restart","hint":"Hint","close":"Close","keys":"Arrows / WASD move · Z undo · R restart · H hint","swipe":"Swipe to move","levelNo":"Shift {n}/{t}","dailyNo":"Daily #{n}","log":"BENTO SHIFT · 3:00 AM LOG","rank":{"S":"STAR CLERK","A":"OFF ON TIME","B":"SURVIVED"},"summary":"{p} pushes (par {o}) · {m} moves","copy":"Copy spoiler-free card","copied":"Copied!","copyFail":"Select the text to copy","again":"Beat par","next":"Next shift","toCamp":"Story mode","toDaily":"Play the daily","cardDaily":"🐱 Bento Shift Daily #{n}","cardLevel":"🐱 Bento Shift — Shift {n}","cardStat":"📦 {p} pushes (par {o}) · {m} moves","cardStreak":"🔥 {s}-night streak","noSolve":"No way out from here. Try Undo or Restart.","tooHard":"Too tangled to work out. Try Restart.","freeHint":"No ad right now — this hint is on the house!","hintShow":"Push the glowing box this way.","clear":{"S":["Purr-fect shift. You just earned an extra tin of tuna.","Zero wasted moves—even the security camera is impressed.","Neatly stacked, zero chaos. Are you sure you're actually a cat?","Record speed. Time to nap behind the register for five minutes."],"A":["A few extra steps, but hey, you're paid by the hour.","Boxes are in place. Morning crew won't complain—probably.","Not the fastest paw in the aisle, still clocked out alive."],"B":["The sun is coming up and the bento is almost expired.","You walked a marathon inside a 3 AM convenience store.","Messy route, intact lunchboxes. Honestly, that counts as a win."]},"stuck":["Meow… that box is cornered. Hit Undo and pretend it never happened.","Stop. One more push like that and you're buying the expired bento.","Corners are black holes for lunchboxes.","Those boxes are stuck together. Deep breath, then Restart.","Don't force it. Which box needs to move out of the way first?","Life is hard. Undo takes one second.","Third lap of the same aisle. Iced coffee break?","Think of the targets as the checkout: clear the way first.","Being stuck is fine. Night shifts are long.","Psst: sometimes you step back to get the box through."],"intro":["The delivery truck just left. Light load — wake up slowly.","Quiet Tuesday. Finish these and go listen to the freezer hum.","Extra stock and narrow aisles. Mind the corners.","Tonight's boxes are placed weirdly. The driver did this on purpose.","Friday crowd incoming. Restock while the door is quiet.","Weekend rush! The fridge is bare. Survive this and rest.","Sunday finale: four boxes. Two free rice balls if you finish."],"chilled":"Chilled {a}/{b}","chapters":["First Night","Cold Aisle","Rain Delivery","Festival Rush","Sunrise Shift"],"chapterNo":"Chapter {n}","chapterSay":["Welcome, new hire! Every bento goes in a ❄ cold slot.","The cold aisle. Tight space, chilly paws.","Rainy night, double delivery. Think before you push.","Festival crowd outside! Keep the shelves moving.","The sun is almost up. Finish the last shift like a pro."],"tut":["Push the bento onto the ❄ slot. {how}","You can only push, never pull. Go around the corner!","Two bentos, two ❄ slots. Fill them all!"],"howTouch":"Swipe or tap!","howKeys":"Use the arrow keys!","goal":"Push every bento onto a ❄ slot.","one":"Chilled! ❄","more":"Nice! {n} to go.","lastOne":"One more bento!","stuckNow":"That bento is stuck! Take it back.","rewind":"↶ Rewind","clearBanner":"SHIFT CLEAR!","chapterDone":"Chapter clear!","newHat":"New hat unlocked: {h}","wardrobe":"Cat wardrobe","toHat":"{n} more shifts to unlock: {h}","hats":["Store cap","Frosty beanie","Rain hat","Festival band","Chef toque","Manager crown"]},"zh":{"name":"倉庫飯","camp":"主線","daily":"每日","moves":"步數","pushes":"推箱","levels":"選關","nights":"連勝","undo":"悔棋","restart":"重來","hint":"提示","close":"關閉","keys":"方向鍵／WASD 移動 · Z 悔棋 · R 重來 · H 提示","swipe":"滑動移動","levelNo":"主線 {n}/{t}","dailyNo":"今日大夜 #{n}","log":"倉庫飯 24H・大夜補貨明細","rank":{"S":"神手倉管","A":"準時下班","B":"勉強交接"},"summary":"推箱 {p} 步（最優 {o}）｜移動 {m} 步","copy":"複製不劇透戰績卡","copied":"已複製！去貼給朋友看","copyFail":"請長按文字自行複製","again":"再拚最優解","next":"下一關","toCamp":"回主線","toDaily":"去玩每日一題","cardDaily":"🐱 倉庫飯 #{n}｜大夜班打卡","cardLevel":"🐱 倉庫飯｜主線第 {n} 關","cardStat":"📦 推了 {p} 步（最優 {o}）· 移動 {m} 步","cardStreak":"🔥 連續上班 {s} 天","noSolve":"這個局面過不了了，按悔棋或重來吧。","tooHard":"這盤面太亂，算不出來，按重來吧。","freeHint":"現在沒有廣告，這次提示免費送你！","hintShow":"把發亮的便當往箭頭方向推。","clear":{"S":["推這麼順，你是前世在物流中心打工的貓？","店長看監視器看到流淚，決定口頭嘉獎。","零失誤，今晚報廢的御飯糰隨你挑兩顆。","這手速，早班進來以為昨晚沒出過貨。","一格都沒多走，你比超商冷氣還省電。","便當整齊到像用尺量過，強迫症貓咪給過。","這效率，再推兩箱就能提早去櫃檯睡覺了。","刷條碼都沒你快，今晚時薪應該要加倍。","神手降臨，連茶葉蛋都在鍋裡幫你鼓掌。","完美的補貨動線，恭喜獲得提早放空五分鐘。"],"A":["多繞了兩步，但反正時薪照算，不虧。","勉強及格，早班大概只會碎念三分鐘。","箱子有進櫃就好，細節留給明天的自己。","不算快也不算慢，標準大夜班省力模式。","便當有點歪，貼張六五折貼紙就能遮住了。","剛剛好像發呆了一下，還好監視器畫質很糊。","有補完就是好貓，去後面喝口大冰拿喘一下。","中間繞了一小圈，當作凌晨順便練核心。","雖然不是最優解，但這個時間點活著就好。","這班平安下莊，沒被客人問有沒有賣郵票。"],"B":["推到天都亮了，便當還沒上架就快過期。","剛剛那個死角，連貓都想直接原地離職。","步數多到可以跑馬拉松，但你只在貨架間繞。","微波爐都叮完五輪了，箱子終於塞進去了。","這盤推完手好酸，可以改去補吸管就好嗎？","早班已經在門口打卡了，你才剛把最後一箱推好。","悔棋按到快壞掉，好險店長沒算你按鍵費。","這路線曲折到像結帳時臨時說要載具加統編。","終於過了，便當裡的荷包蛋都被你震成炒蛋。","硬推也是推，天亮前補完都算沒有遲交。"]},"stuck":["喵……這箱卡進牆角了，按悔棋假裝沒發生過。","停一下，這步再推下去明天就要買自己的報廢。","牆角是便當的黑洞，進去就出不來了喔。","這兩箱黏在一起了，建議深呼吸按個重來。","別硬推，先想想哪一箱要先讓路。","貓生很難，但按一下悔棋只要一秒。","你已經在同條走道來回三趟了，要喝大冰拿嗎？","把目標格看成結帳櫃檯，先清出動線再說。","卡住不丟臉，大夜班本來就是慢慢熬到天亮。","偷偷說：有時候先退一步，箱子才過得去。"],"intro":["凌晨兩點物流車剛走，今天箱子不多，先慢慢推醒。","週二大夜最安靜，補完這批就能去聽冷凍庫嗡嗡叫。","小週末前夕鮮食加量，走道有點窄，小心別卡牆角。","今晚這批便當擺得很刁鑽，物流司機絕對是故意的。","週五深夜酒客快來了，趁門口還安靜快把貨櫃補滿。","週末大補貨！鮮食櫃空到發亮，這班撐過去就休假了。","週日壓軸大夜班，四箱全上，推完直接領兩顆報廢御飯糰。"],"chilled":"已冷藏 {a}/{b}","chapters":["第一夜","冷藏走道","雨夜到貨","祭典尖峰","天亮交班"],"chapterNo":"第 {n} 章","chapterSay":["歡迎新人！每個便當都要推進 ❄ 冷藏槽。","冷藏走道又窄又冰，腳掌抓好。","下雨天到貨加倍，推之前先想。","外面在辦祭典！貨架不能空。","快天亮了，漂亮收掉最後一班。"],"tut":["把便當推到 ❄ 冷藏槽上。{how}","只能推、不能拉。繞到轉角再推！","兩個便當、兩個 ❄，全部放好！"],"howTouch":"滑動或點一下！","howKeys":"按方向鍵！","goal":"把每個便當推到 ❄ 冷藏槽。","one":"冰好了！❄","more":"讚！還剩 {n} 個。","lastOne":"只剩一個！","stuckNow":"這個便當卡死了！倒回去吧。","rewind":"↶ 倒回","clearBanner":"下班啦！","chapterDone":"本章完成！","newHat":"解鎖新帽子：{h}","wardrobe":"貓咪衣櫃","toHat":"再 {n} 班解鎖：{h}","hats":["店員帽","霜降毛帽","雨衣帽","祭典頭巾","廚師帽","店長金冠"]}};
 // 向量繪圖（遊戲與封面共用）。座標以格子左上角為原點，大小 s。
 // 主色四支：夜藍、燈黃、奶油、木色；其餘皆為其深淺（食物色只用在便當菜色）。
 const C={night:'#1d2444',night2:'#2d3763',night3:'#111630',lamp:'#f6bd62',lamp2:'#ffdf9e',lamp3:'#d98f3c',
   cream:'#f8eedb',cream2:'#eeddc0',wood:'#a8714c',wood2:'#7d4f37',wood3:'#c99368',ink:'#3a2a2c',blush:'#f08c82',edge:'#4a2e1f'};
+// 五章場景：天空、地板、牆面、環境粒子
+const THEMES=[
+  {sky:['#111630','#1d2444','#4a3f63','#8a5a6a'],floor:['#fbf1dc','#eedbb6'],wall:['#d59f6c','#b97f55','#9a6442','#6d4230'],amb:'star',moon:1},
+  {sky:['#071a33','#103a5c','#2a6286','#6c9fb4'],floor:['#f2f9fc','#d5e8f0'],wall:['#8fb9d6','#6b98bd','#507ba3','#32567c'],amb:'snow',moon:1},
+  {sky:['#0b1f26','#163a42','#2c5a5e','#55807a'],floor:['#f3f3e2','#dce4c8'],wall:['#86b49a','#649682','#4b7a6a','#2f574c'],amb:'rain',moon:0},
+  {sky:['#1f0f2e','#47183f','#83284a','#c2554a'],floor:['#fff0e2','#f7d8c2'],wall:['#e07b6a','#c25a52','#a04245','#70293a'],amb:'ember',moon:1},
+  {sky:['#2b2a63','#7a4d86','#e07f72','#ffc47a'],floor:['#fff8e6','#fbe7b9'],wall:['#e7b25c','#cc8f45','#ab7236','#7a4c28'],amb:'petal',moon:0}];
+let TH=THEMES[0],HAT=0;
 // 外描邊寬度：隨角色尺寸等比，小格子保底
 const edgeW=s=>Math.max(1.3,s*.014);
 function rr(g,x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
@@ -106,8 +151,9 @@ function curve(g,a,c,b,col,w){g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';
 function star(g,x,y,r,c){g.fillStyle=c;g.strokeStyle=c;g.lineJoin='round';g.lineWidth=r*.24;g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,k=i%2?r*.48:r*.9;g[i?'lineTo':'moveTo'](x+Math.cos(a)*k,y+Math.sin(a)*k)}g.closePath();g.fill();g.stroke()}
 
 function drawFloor(g,x,y,s,alt){
-  g.fillStyle=C.cream2;g.fillRect(x,y,s+.5,s+.5);
-  vbox(g,x+s*.025,y+s*.025,s*.95,s*.95,s*.14,alt?'#f3e5cb':'#faf1de',alt?'#ecdbbb':'#f4e7cd');
+  g.fillStyle=TH.floor[1];g.fillRect(x,y,s+.5,s+.5);
+  vbox(g,x+s*.025,y+s*.025,s*.95,s*.95,s*.14,TH.floor[alt?1:0],TH.floor[alt?1:0]);
+  line(g,[[x+s*.14,y+s*.07],[x+s*.86,y+s*.07]],'rgba(255,255,255,.55)',s*.03);
   if(alt){dot(g,x+s*.5,y+s*.5,s*.025,'rgba(168,113,76,.18)')}
 }
 // 四角各自半徑的矩形：左上、右上、右下、左下
@@ -118,9 +164,9 @@ function joined(x,y,s,n,pad,rad){
   return[x0,y0,x1-x0,y1-y0,[n.u||n.l?0:rad,n.u||n.r?0:rad,n.d||n.r?0:rad,n.d||n.l?0:rad]];
 }
 function drawWall(g,x,y,s,shelf,h,n){
-  const p=-s*.03,face=joined(x,y,s,n,p,s*.17),mid='#b9825a';
-  g.fillStyle=C.wood2;rr4(g,...face);g.fill();
-  g.fillStyle=grad(g,0,y,0,y+s,n.u?mid:C.wood3,mid,n.d?mid:C.wood);
+  const p=-s*.03,face=joined(x,y,s,n,p,s*.17),[hi,mid,low,deep]=TH.wall;
+  g.fillStyle=deep;rr4(g,...face);g.fill();
+  g.fillStyle=grad(g,0,y,0,y+s,n.u?mid:hi,mid,n.d?mid:low);
   rr4(g,face[0],face[1],face[2],face[3]-(n.d?0:s*.13),face[4]);g.fill();
   if(!n.u)line(g,[[x+s*.2,y+s*.09],[x+s*.8,y+s*.09]],'rgba(255,232,190,.45)',s*.035);
   if(!shelf){curve(g,[x+s*.16,y+s*(h?.3:.44)],[x+s*.5,y+s*(h?.36:.4)],[x+s*(h===2?.6:.84),y+s*(h?.28:.46)],'rgba(125,79,55,.25)',s*.022);return}
@@ -129,7 +175,7 @@ function drawWall(g,x,y,s,shelf,h,n){
   for(let i=0;i<3;i++){const bx=x+s*(.18+i*.22),c=col[(h+i)%4];
     vbox(g,bx,y+s*(i%2?.21:.17),s*.17,s*(i%2?.2:.24),s*.05,c,c);box(g,bx+s*.03,y+s*.29,s*.11,s*.04,s*.01,'rgba(248,238,219,.3)');
     const c2=col[(h+i*3+1)%4];oval(g,bx+s*.085,y+s*.66,s*.085,s*.075,c2);box(g,bx+s*.065,y+s*.54,s*.04,s*.08,s*.01,c2)}
-  box(g,x+s*.1,y+s*.42,s*.8,s*.055,s*.02,C.wood);box(g,x+s*.1,y+s*.735,s*.8,s*.055,s*.02,C.wood);g.globalAlpha=1;
+  box(g,x+s*.1,y+s*.42,s*.8,s*.055,s*.02,low);box(g,x+s*.1,y+s*.735,s*.8,s*.055,s*.02,low);g.globalAlpha=1;
 }
 // 冰箱目標格：凹下去的冷藏槽
 function drawGoal(g,x,y,s,lit,pulse=0){
@@ -183,8 +229,22 @@ function catEdge(g,s,flip,side,mood,t){
   for(const k of[-1,1]){const tw=k===1&&t%4700<140?.04:0;
     g.lineWidth=s*.06+e*2;g.beginPath();g.moveTo(k*s*.33,-s*.14);g.lineTo(k*s*(.3+tw),-s*.43);g.lineTo(k*s*.07,-s*.32);g.closePath();g.stroke()}
   ov(0,-s*.09,s*.36,s*.28);
-  g.translate(0,-s*.31);g.rotate(-.07);g.lineWidth=e*2;g.beginPath();g.ellipse(0,0,s*.22,s*.16,0,Math.PI,0);g.closePath();g.stroke();
-  box(g,(side?-s*.04:-s*.24)-e,-s*.022-e,(side?s*.35:s*.48)+e*2,s*.062+e*2,s*.031+e,C.edge);dot(g,0,-s*.155,s*.024+e,C.edge);
+  g.restore();
+}
+function drawHat(g,s,side,back){
+  const pale='#fff3dc',dome=(c0,c1,rx=.22,ry=.16)=>{g.fillStyle=grad(g,0,-s*ry,0,0,c0,c1);g.beginPath();g.ellipse(0,0,s*rx,s*ry,0,Math.PI,0);g.closePath();g.fill();g.strokeStyle=C.edge;g.lineWidth=edgeW(s)*1.6;g.stroke()};
+  const brim=(x,w,c)=>{box(g,x,-s*.022,w,s*.062,s*.031,c);g.strokeStyle=C.edge;g.lineWidth=edgeW(s);g.stroke()};
+  g.save();g.translate(0,-s*.31);g.rotate(-.07);
+  if(HAT===1){dome('#8fd0ee','#3f86b8',.23,.19);brim(-s*.25,s*.5,pale);dot(g,0,-s*.2,s*.065,pale)}
+  else if(HAT===2){dome('#ffe36b','#e9a81f',.24,.18);brim(-s*.34,s*.68,'#f4bd2c')}
+  else if(HAT===3){brim(-s*.27,s*.54,'#e0483f');for(const k of[-1,0,1])dot(g,k*s*.13,s*.008,s*.017,pale);
+    if(!back)for(const k of[-1,1])oval(g,s*.28+k*s*.03,-s*.02+k*s*.045,s*.07,s*.032,'#e0483f',k*.6)}
+  else if(HAT===4){for(const [x,y,r] of[[-.1,-.17,.09],[.1,-.17,.09],[0,-.22,.11]])dot(g,x*s,y*s,r*s,'#fffdf6');box(g,-s*.16,-s*.15,s*.32,s*.17,s*.04,'#fffdf6');brim(-s*.18,s*.36,'#e6ddcc')}
+  else if(HAT===5){g.fillStyle='#ffd24a';g.strokeStyle=C.edge;g.lineWidth=edgeW(s)*1.6;g.lineJoin='round';g.beginPath();
+    [[-.18,.02],[-.2,-.19],[-.09,-.09],[0,-.23],[.09,-.09],[.2,-.19],[.18,.02]].forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x*s,y*s));g.closePath();g.fill();g.stroke();dot(g,0,-s*.04,s*.03,'#e0483f')}
+  else{dome('#46528a',C.night);brim(side?-s*.04:-s*.24,side?s*.35:s*.48,C.night);
+    line(g,[[-s*.2,-s*.035],[s*.2,-s*.035]],C.lamp,s*.022);dot(g,0,-s*.155,s*.024,C.lamp);
+    if(!back){dot(g,0,-s*.09,s*.038,pale);dot(g,0,-s*.085,s*.016,C.night)}}
   g.restore();
 }
 // dir: 'd'|'u'|'l'|'r'；mood: ''|'push'|'win'|'sad'
@@ -231,13 +291,7 @@ function drawCat(g,x,y,s,dir,mood,t,step=0){
     for(const k of[-1,1])curve(g,[off,s*.02],[off+k*s*.01,s*.065],[off+k*s*.055,s*.045],C.ink,s*.018);
     if(mood==='win')oval(g,off,s*.08,s*.035,s*.03,'#d9645f');
   }else for(const k of[-1,0,1])line(g,[[k*s*.1,-s*.09],[k*s*.085,s*.03]],fur2,s*.04);
-  // 店帽
-  g.save();g.translate(0,-s*.31);g.rotate(-.07);
-  g.fillStyle=grad(g,0,-s*.16,0,0,'#46528a',C.night);g.beginPath();g.ellipse(0,0,s*.22,s*.16,0,Math.PI,0);g.fill();
-  box(g,side?-s*.04:-s*.24,-s*.022,side?s*.35:s*.48,s*.062,s*.031,C.night);
-  line(g,[[-s*.2,-s*.035],[s*.2,-s*.035]],C.lamp,s*.022);dot(g,0,-s*.155,s*.024,C.lamp);
-  if(!back){dot(g,0,-s*.09,s*.038,pale);dot(g,0,-s*.085,s*.016,C.night)}
-  g.restore();
+  drawHat(g,s,side,back);
   g.scale(flip,1);
   if(mood==='push')oval(g,-flip*s*.37,-s*.2,s*.032,s*.052,'#a9d8f0',-.3);
   if(mood==='sad'){dot(g,s*.34,-s*.34,s*.12,pale);g.fillStyle=C.wood2;g.font=`900 ${s*.18}px ui-rounded,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('?',s*.34,-s*.335)}
@@ -265,10 +319,10 @@ function crescent(g,x,y,R,r,dx,dy,c){
 }
 // 夜空＋超商貨架剪影（氛圍層，只在尺寸改變時畫一次）
 function drawSky(g,W,H,moon=.2){
-  g.fillStyle=grad(g,0,0,0,H,C.night3,C.night,'#4a3f63','#7a536a');g.fillRect(0,0,W,H);
+  g.fillStyle=grad(g,0,0,0,H,...TH.sky);g.fillRect(0,0,W,H);
   let n=7;const rnd=()=>(n=n*16807%2147483647)/2147483647;
   for(let i=0;i<W*H/9000;i++){const a=rnd();dot(g,rnd()*W,rnd()*H*.6,.5+a*1.2,`rgba(255,238,200,${.2+a*.5})`)}
-  const m=Math.min(W,H),mx=W*.86,my=H*moon;if(moon)glow(g,mx,my,m*.2,'rgba(255,223,158,.28)');if(moon)crescent(g,mx,my,m*.035,m*.03,m*.016,-m*.01,C.lamp2);
+  const m=Math.min(W,H),mx=W*.86,my=H*moon;if(!TH.moon)moon=0;if(moon)glow(g,mx,my,m*.2,'rgba(255,223,158,.28)');if(moon)crescent(g,mx,my,m*.035,m*.03,m*.016,-m*.01,C.lamp2);
   const u=Math.max(28,m*.075);
   for(const [x0,cols] of[[-u*.4,Math.ceil(W*.3/u)],[W-Math.ceil(W*.3/u)*u+u*.4,Math.ceil(W*.3/u)]]){
     const top=H-u*4.2;box(g,x0,top,cols*u,u*5,u*.3,'rgba(17,22,48,.62)');
@@ -443,6 +497,12 @@ const today=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth()
 const EPOCH=Date.UTC(2026,11,25)/864e5,MONDAY=Date.UTC(2026,0,5)/864e5;
 const dailyIndex=day=>{const n=DAILY.length>=7?DAILY.length-DAILY.length%7:DAILY.length;return((day-MONDAY)%n+n)%n};
 const liveStreak=()=>today()-streak.last<=1?streak.n:0;
+// 章節與帽子：過完一章的 10 班解鎖一頂帽子
+const PER=10,CHAPTERS=Math.ceil(CAMP.length/PER);
+const chapterOf=i=>i/PER|0,cleared=c=>CAMP.slice(c*PER,c*PER+PER).filter(l=>stars[l.id]).length;
+const hatOpen=h=>h===0||cleared(h-1)===PER;
+HAT=store.get('hat',0);if(!Number.isInteger(HAT)||HAT<0||HAT>5||!hatOpen(HAT))HAT=0;
+const touch=matchMedia('(pointer: coarse)').matches;
 
 // 音效與音樂（WebAudio 合成）
 let ac=null,adMuted=false,platformMuted=false,music=store.get('music',true)!==false,unlocked=false;
@@ -475,7 +535,10 @@ function hiss(f,dur,vol,attack=.001){
 const SFX={step:()=>tone(990,880,.028,'sine',.035),
   push:()=>{tone(1180,1080,.06,'sine',.067);tone(2750,2700,.028,'sine',.03);hiss(4200,.012,.08);hiss(3000,.07,.015,.015)},
   beep:()=>{MUSIC.duck(.6,.2);tone(1319,1319,.09,'sine',.06);tone(1976,1976,.14,'sine',.06,.06)},
-  win:()=>{MUSIC.duck(.3,.8);[523,659,784].forEach((f,i)=>tone(f,f,.28,'sine',.14,i*.14))},
+  land:(n=1)=>{MUSIC.duck(.6,.3);const f=1046*Math.pow(1.19,n-1);tone(f,f,.1,'sine',.07);tone(f*1.5,f*1.5,.16,'sine',.06,.07);tone(f*2,f*2,.22,'sine',.035,.13);hiss(7000,.18,.02,.02)},
+  star:(i=0)=>tone(880*Math.pow(1.26,i),880*Math.pow(1.26,i),.22,'triangle',.09),
+  stuck:()=>{tone(300,180,.18,'triangle',.09);tone(220,130,.24,'triangle',.08,.12)},
+  win:()=>{MUSIC.duck(.3,1.2);[523,659,784,1046].forEach((f,i)=>tone(f,f,.3,'sine',.12,i*.11));[523,784,1318].forEach(f=>tone(f,f,.7,'triangle',.04,.46))},
   back:(at=0)=>{tone(740,620,.055,'sine',.07,at);tone(1760,1700,.022,'sine',.02,at)}};
 
 // 狀態
@@ -485,12 +548,19 @@ function load(mode,idx){
   const day=today(),lv=mode==='daily'?DAILY[dailyIndex(day)]:CAMP[idx],W=lv.width;
   const floor=[],goals=[],boxes=[];let p=0;
   lv.grid.forEach((row,y)=>[...row].forEach((c,x)=>{const i=y*W+x;floor[i]=c!=='#';if('*+'.includes(c))goals.push(i);if(c==='$')boxes.push(i);if('@+'.includes(c))p=i}));
-  S={mode,idx,day,lv,W,H:lv.height,floor,goals,boxes,p,dir:'d',moves:0,pushes:0,hist:[],undos:0,won:false,
-    hint:null,live:deadTable(floor,goals,W),pushAt:-999,pop:{},parts:[],walk:[],last:performance.now(),nagged:false};
-  if(mode==='campaign')store.set('at',idx);
-  SDK.play(false);close();bubble('');hud();layout();
-  if(mode==='daily')bubble(T().intro[((day-MONDAY)%7+7)%7],3500);
+  const chapter=mode==='daily'?((day%CHAPTERS)+CHAPTERS)%CHAPTERS:chapterOf(idx);
+  S={mode,idx,day,lv,W,H:lv.height,floor,goals,boxes,p,dir:'d',moves:0,pushes:0,hist:[],undos:0,won:false,chapter,
+    hint:null,coach:null,live:deadTable(floor,goals,W),pushAt:-999,pop:{},parts:[],floats:[],walk:[],stuckAt:0,shake:-999,wonAt:0,
+    tut:mode==='campaign'&&/^t\d$/.test(lv.id)?+lv.id[1]-1:-1,last:performance.now(),nagged:false};
+  if(mode==='campaign')store.set('atId',lv.id);
+  if(TH!==THEMES[chapter]){TH=THEMES[chapter];paintSky()}
+  SDK.play(false);close();confetti=[];clearTimeout(checkTimer);setStuck(false);hud();say('');layout();coach();
+  if(mode==='daily')say(T().intro[((day-MONDAY)%7+7)%7],4500);
+  else if(S.tut<0&&idx%PER===0)say(T().chapterSay[chapter],5000);
 }
+const filled=()=>S.boxes.filter(b=>S.goals.includes(b)).length;
+// 沒有臨時訊息時，店員泡泡固定顯示目標
+const goalText=()=>S.tut>=0?fmt(T().tut[S.tut],{how:touch?T().howTouch:T().howKeys}):T().goal;
 function hud(){
   $('title').textContent=S.mode==='daily'?fmt(T().dailyNo,{n:S.day-EPOCH+1}):fmt(T().levelNo,{n:S.idx+1,t:CAMP.length});
   $('moves').textContent=S.moves;$('pushes').textContent=S.pushes;$('streak').textContent=liveStreak();
@@ -499,11 +569,42 @@ function hud(){
   for(const e of document.querySelectorAll('[data-t]'))e.textContent=T()[e.dataset.t];
   $('mCamp').classList.toggle('on',S.mode==='campaign');$('mDaily').classList.toggle('on',S.mode==='daily');
   document.documentElement.lang=lang==='zh'?'zh-Hant':'en';document.title=T().name;
+  const n=filled(),all=S.goals.length;
+  $('progress').innerHTML=`<span>❄ ${fmt(T().chilled,{a:n,b:all})}</span><i><b style="width:${n/all*100}%"></b></i>`;
 }
 let bubbleTimer;
-function bubble(t,ms=3500){const b=$('bubble');clearTimeout(bubbleTimer);b.textContent=t;b.hidden=!t;if(t)bubbleTimer=setTimeout(()=>b.hidden=true,ms)}
+function say(t,ms=3500){const b=$('bubble');clearTimeout(bubbleTimer);b.textContent=t||(S?goalText():'');if(t)bubbleTimer=setTimeout(()=>say(''),ms)}
 const pick=a=>a[Math.random()*a.length|0];
 const blocked=()=>!S||S.won||SDK.busy||!$('modal').hidden;
+
+// 死局：靜態死格、2×2 凍結；其餘交給解題器確認（解不出 [] 才算，超過上限不亂報）
+function frozen(){
+  const W=S.W,set=new Set(S.boxes),solid=c=>!S.floor[c]||set.has(c),done=c=>S.goals.includes(c);
+  return S.boxes.some(b=>(!done(b)&&!S.live.has(b))||[0,-1,-W,-W-1].some(o=>{const q=[b+o,b+o+1,b+o+W,b+o+W+1];
+    return q.every(solid)&&q.some(c=>set.has(c)&&!done(c))}));
+}
+function setStuck(on,at=S.hist.length){
+  if(on&&!S.stuckAt){S.stuckAt=at;S.walk=[];S.hint=null;S.coach=null;SFX.stuck();say(pick(T().stuck),6000)}
+  if(!on)S.stuckAt=0;
+  $('alert').hidden=!on;$('undo').classList.toggle('urge',!!on);
+}
+let checkTimer;
+function checkStuck(){
+  clearTimeout(checkTimer);
+  if(S.stuckAt||S.won)return;
+  if(frozen())return setStuck(true);
+  const lvl=S,key=S.boxes.join(),at=S.hist.length;
+  checkTimer=setTimeout(()=>{if(S!==lvl||S.won||key!==S.boxes.join())return;
+    const r=solvePush(S.floor,S.goals,S.boxes,S.p,S.W,2000);if(r&&!r.length){setStuck(true,at);S.coach=null}},160);
+}
+// 教學關：沿最佳解指出下一步要往哪滑
+function coach(){
+  S.coach=null;if(S.tut<0||S.won||S.stuckAt)return;
+  const sol=solvePush(S.floor,S.goals,S.boxes,S.p,S.W,20000);if(!sol||!sol.length)return;
+  const{from,d}=sol[0],path=pathTo(from-d),next=path&&path.length?path[0]:Object.keys(DIR).find(k=>DIR[k][0]+DIR[k][1]*S.W===d);
+  S.coach={k:next,from,d};
+}
+function burst(c,at,n,col){if(calm.matches)return;for(let i=0;i<n;i++)S.parts.push({c,a:i*6.283/n,t:at,col})}
 
 function move(k){
   if(blocked())return false;
@@ -513,22 +614,29 @@ function move(k){
   if(bi>=0&&(!S.floor[to]||S.boxes.includes(to)))return false;
   SDK.play(true);
   S.hist.push({p:S.p,bi,dir:k});slide(S.p,bi,n);S.p=n;S.moves++;
-  if(bi>=0){S.boxes[bi]=to;S.pushes++;S.pushAt=S.last;S.hint=null;
-    if(S.goals.includes(to)){SFX.beep();S.pop[bi]=S.last+TW;if(!calm.matches)for(let i=0;i<8;i++)S.parts.push({c:to,a:i*.785,t:S.last+TW})}
-    else{SFX.push();if(!S.live.has(to)){bubble(pick(T().stuck));SFX.back(.09)}}
+  if(bi>=0){const was=S.goals.includes(n);S.boxes[bi]=to;S.pushes++;S.pushAt=S.last;S.hint=null;burst(n,S.last,4,'rgba(255,240,210,.9)');
+    if(S.goals.includes(to)){const f=filled(),left=S.goals.length-f;SFX.land(f);S.pop[bi]=S.last+TW;S.shake=S.last+TW;
+      burst(to,S.last+TW,14,C.lamp2);if(!calm.matches)S.floats.push({c:to,t:S.last+TW,s:'+❄'});
+      if(left&&!was)say(left===1?T().lastOne:fmt(T().more,{n:left}),2200)}
+    else SFX.push();
   }else SFX.step();
   hud();
   if(S.boxes.every(b=>S.goals.includes(b)))win();
+  else{if(bi>=0)checkStuck();coach()}
   return true;
 }
-function undo(){
-  if(blocked()||!S.hist.length)return;
+function back(){
   const h=S.hist.pop(),d=DIR[h.dir][0]+DIR[h.dir][1]*S.W;
   slide(S.p,h.bi,h.bi>=0?S.boxes[h.bi]:0);if(h.bi>=0){S.boxes[h.bi]=S.p;S.pushes--}
-  S.p=h.p;S.moves--;S.dir=h.dir;S.hint=null;S.walk=[];S.last=performance.now();SFX.back();
-  if(++S.undos===5)bubble(pick(T().stuck));
-  hud();
+  S.p=h.p;S.moves--;S.dir=h.dir;
 }
+function afterBack(){
+  S.hint=null;S.walk=[];S.last=performance.now();SFX.back();
+  if(S.stuckAt&&S.hist.length<S.stuckAt){setStuck(false);say('')}
+  hud();checkStuck();coach();
+}
+function undo(){if(blocked()||!S.hist.length)return;back();afterBack()}
+function rewind(){if(blocked()||!S.stuckAt)return;while(S.hist.length&&S.hist.length>=S.stuckAt)back();S.tw=null;afterBack()}
 function restart(){if(S&&!SDK.busy){const{mode,idx}=S;load(mode,idx)}}
 
 async function hint(){
@@ -536,18 +644,19 @@ async function hint(){
   const lvl=S,state=()=>lvl.boxes.join()+'|'+lvl.p;
   S.walk=[];
   let sol=solvePush(S.floor,S.goals,S.boxes,S.p,S.W);
-  if(!sol||!sol.length){bubble(sol?T().noSolve:T().tooHard);return}
+  if(!sol||!sol.length){if(sol){setStuck(true);say(T().noSolve)}else say(T().tooHard);return}
   let free=false;
   if(SDK.name!=='none'){const before=state();const ok=await SDK.ad('rewarded',setAdMuted);if(S!==lvl||state()!==before)return;free=!ok}
-  S.hint=sol[0];SDK.play(true);bubble(free?T().freeHint:T().hintShow,3000);
+  S.hint=sol[0];SDK.play(true);say(free?T().freeHint:T().hintShow,3000);
 }
-function walkTo(c){
+function pathTo(c){
   const prev=new Map([[S.p,null]]),q=[S.p];
   for(const a of q)for(const k in DIR){const n=a+DIR[k][0]+DIR[k][1]*S.W;if(S.floor[n]&&!S.boxes.includes(n)&&!prev.has(n)){prev.set(n,[a,k]);q.push(n)}}
-  if(!prev.has(c))return;
+  if(!prev.has(c))return null;
   const path=[];for(let n=c;prev.get(n);n=prev.get(n)[0])path.unshift(prev.get(n)[1]);
-  S.walk=path;
+  return path;
 }
+function walkTo(c){const path=pathTo(c);if(path)S.walk=path}
 
 // 過關與成績卡
 const starsFor=(p,o)=>p<=o?3:p<=Math.ceil(o*1.25)?2:1;
@@ -561,32 +670,48 @@ function card(r){
 }
 let result=null;
 function win(){
-  S.won=true;S.walk=[];S.hint=null;SDK.play(false);SFX.win();bubble('');
-  const daily=S.mode==='daily',o=S.lv.optimal_pushes,n=starsFor(S.pushes,o);
+  S.won=true;S.walk=[];S.hint=null;S.coach=null;S.wonAt=performance.now()+TW;clearTimeout(checkTimer);setStuck(false);SDK.play(false);SFX.win();
+  const daily=S.mode==='daily',o=S.lv.optimal_pushes,n=starsFor(S.pushes,o),ch=S.chapter,before=daily?0:cleared(ch);
   if(daily){if(streak.last!==S.day){streak={last:S.day,n:streak.last===S.day-1?streak.n+1:1};store.set('streak',streak)}}
   else if(n>(stars[S.lv.id]||0)){stars[S.lv.id]=n;store.set('stars',stars)}
+  let hat=0;if(!daily&&before<PER&&cleared(ch)===PER){hat=ch+1;HAT=hat;store.set('hat',hat)}
   const tier=['B','A','S'][n-1];
-  result={daily,no:daily?S.day-EPOCH+1:S.idx+1,boxes:S.boxes.length,pushes:S.pushes,moves:S.moves,opt:o,streak:liveStreak(),
+  result={daily,no:daily?S.day-EPOCH+1:S.idx+1,ch,hat,boxes:S.boxes.length,pushes:S.pushes,moves:S.moves,opt:o,streak:liveStreak(),
     qi:Math.random()*T().clear[tier].length|0,tier,last:!daily&&S.idx===CAMP.length-1};
-  hud();celebrate();const lvl=S;setTimeout(()=>{if(S===lvl)showWin()},calm.matches?600:1100);
+  hud();say(T().clear[tier][result.qi],9000);celebrate();
+  const lvl=S;setTimeout(()=>{if(S===lvl){showWin();for(let i=0;i<n;i++)setTimeout(()=>SFX.star(i),120+i*120)}},calm.matches?600:1400);
+}
+function hatCanvas(c,hat,w,h,mood){
+  const x=fit(c,w,h),old=HAT;HAT=hat;drawCat(x,0,h-w,w,'d',mood,600);HAT=old;
 }
 function showWin(){
-  const r=result,n=starsFor(r.pushes,r.opt),t=T(),list=t.clear[r.tier];
-  open(`<h2>${t.log}</h2><canvas id="scene" width="640" height="240" aria-hidden="true"></canvas><div class="stars" role="img" aria-label="${n}/3">${[0,1,2].map(i=>`<b class="${i<n?'on':''}">★</b>`).join('')}</div>
+  const r=result,n=starsFor(r.pushes,r.opt),t=T(),list=t.clear[r.tier],done=cleared(r.ch);
+  let goal='';
+  if(!r.daily){
+    const dots=CAMP.slice(r.ch*PER,r.ch*PER+PER).map(l=>`<i class="${stars[l.id]?'on':''}"></i>`).join('');
+    goal=r.hat?`<div class="unlock"><b>${t.chapterDone}</b><canvas id="hatShow" aria-hidden="true"></canvas><span>${fmt(t.newHat,{h:t.hats[r.hat]})}</span></div>`
+      :`<div class="chap"><b>${fmt(t.chapterNo,{n:r.ch+1})} · ${t.chapters[r.ch]}</b><div class="dots">${dots}</div>${done<PER?`<span>${fmt(t.toHat,{n:PER-done,h:t.hats[r.ch+1]})}</span>`:''}</div>`;
+  }
+  open(`<h2>${r.daily?t.log:t.clearBanner}</h2><canvas id="scene" width="640" height="240" aria-hidden="true"></canvas><div class="stars" role="img" aria-label="${n}/3">${[0,1,2].map(i=>`<b class="${i<n?'on':''}">★</b>`).join('')}</div>
   <div class="stamp">${t.rank[r.tier]}</div><p class="quote">${list[r.qi%list.length]}</p>
-  <p>${fmt(t.summary,{p:r.pushes,o:r.opt,m:r.moves})}</p><pre id="card">${card(r)}</pre>
-  <button class="big" data-a="next">${r.daily?t.toCamp:r.last?t.toDaily:t.next}</button>
-  <button class="ghost" data-a="copy">${t.copy}</button>${n<3?`
+  <p>${fmt(t.summary,{p:r.pushes,o:r.opt,m:r.moves})}</p>${goal}<button class="big" data-a="next">${r.daily?t.toCamp:r.last?t.toDaily:t.next}</button>${r.daily?`
+  <pre id="card">${card(r)}</pre><button class="ghost" data-a="copy">${t.copy}</button>`:''}${n<3?`
   <button data-a="again">${t.again}</button>`:''}`,'win');
   postcard($('scene').getContext('2d'),r.boxes);
+  if(r.hat)hatCanvas($('hatShow'),r.hat,130,142,'win');
 }
 function showLevels(){
-  const open_=i=>i===0||stars[CAMP[i-1].id]||stars[CAMP[i].id];
-  open(`<h2>${T().levels}</h2><div class="grid">${CAMP.map((l,i)=>`<button data-a="lv" data-i="${i}" ${open_(i)?'':'disabled'}>${i+1}<small>${'★'.repeat(stars[l.id]||0)||(open_(i)?'·':'🔒')}</small></button>`).join('')}</div>
-  <button data-a="close">${T().close}</button>`,'levels');
+  const t=T(),open_=i=>i===0||stars[CAMP[i-1].id]||stars[CAMP[i].id];
+  const cur=S.mode==='campaign'?S.idx:resume();
+  const sect=c=>`<h3 id="ch${c}">${fmt(t.chapterNo,{n:c+1})} · ${t.chapters[c]} (${cleared(c)}/${PER})</h3><div class="grid">${CAMP.slice(c*PER,c*PER+PER).map((l,j)=>{const i=c*PER+j;
+    return`<button data-a="lv" data-i="${i}" class="${i===cur?'cur':''}" ${open_(i)?'':'disabled'}>${i+1}<small>${'★'.repeat(stars[l.id]||0)||(open_(i)?'·':'🔒')}</small></button>`}).join('')}</div>`;
+  open(`<h2>${t.levels}</h2><h3>${t.wardrobe}</h3><div class="hats">${t.hats.map((name,h)=>`<button data-a="hat" data-i="${h}" class="${h===HAT?'on':''}" title="${name}" aria-label="${name}" ${hatOpen(h)?'':'disabled'}><canvas></canvas></button>`).join('')}</div>
+  ${[...Array(CHAPTERS).keys()].map(sect).join('')}<button data-a="close">${t.close}</button>`,'levels');
+  document.querySelectorAll('.hats canvas').forEach((c,h)=>hatCanvas(c,h,44,48,''));
+  if(chapterOf(cur))$('ch'+chapterOf(cur)).scrollIntoView({block:'start'});
 }
 let modalKind='';
-function open(html,kind){modalKind=kind;$('box').innerHTML=html;$('modal').hidden=false;S.walk=[];SDK.play(false)}
+function open(html,kind){modalKind=kind;$('box').innerHTML=html;$('modal').hidden=false;$('modal').scrollTop=0;S.walk=[];SDK.play(false)}
 function close(){$('modal').hidden=true;modalKind=''}
 async function copy(btn){
   const text=$('card').textContent;let ok=false;
@@ -603,7 +728,13 @@ async function next(){
   advancing=false;
   if(r.daily)load('campaign',resume());else if(r.last)load('daily');else load('campaign',r.no);
 }
-const resume=()=>{const i=store.get('at',0);return Number.isInteger(i)&&i>=0&&i<CAMP.length?i:0};
+function resume(){
+  const i=CAMP.findIndex(l=>l.id===store.get('atId',''));if(i>=0)return i;
+  const j=CAMP.findIndex(l=>!stars[l.id]);
+  // 舊版玩家（已有星星）直接接到第一個沒過的舊關卡之後，不重上教學
+  if(Object.keys(stars).length){const k=CAMP.findIndex(l=>/^c/.test(l.id)&&!stars[l.id]);if(k>=0)return k}
+  return Math.max(0,j);
+}
 
 // 畫面
 const cv=$('board'),g=cv.getContext('2d');let tile=64,ox=0,oy=0;
@@ -611,35 +742,46 @@ const sky=$('sky'),base=document.createElement('canvas'),calm=matchMedia('(prefe
 const TW=95;let baseKey='',confetti=[];
 const dprOf=()=>Math.min(window.devicePixelRatio||1,2);
 function fit(c,w,h){const d=dprOf();c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return x}
-function paintSky(){drawSky(fit(sky,innerWidth,innerHeight),innerWidth,innerHeight,innerWidth/innerHeight<.75?0:.2)}
+function paintSky(){drawSky(fit(sky,innerWidth,innerHeight),innerWidth,innerHeight,innerWidth/innerHeight<1.25?0:.16);$('fx').width=innerWidth;$('fx').height=innerHeight}
+// 環境粒子（雪、雨、燈火、花瓣、星光）
+const motes=Array.from({length:42},()=>({x:Math.random(),y:Math.random(),v:.4+Math.random(),r:1+Math.random()*2.2,a:Math.random()*6}));
+function ambient(t){
+  const c=$('fx'),x=c.getContext('2d'),W=c.width,H=c.height,k=TH.amb,s=t/1000;
+  x.clearRect(0,0,W,H);if(calm.matches)return;
+  for(const m of motes){
+    const up=k==='ember',speed=k==='rain'?.55:k==='star'?0:.04;
+    let y=((m.y+(up?-1:1)*s*speed*m.v)%1+1)%1*H,px=m.x*W+(k==='rain'||k==='star'?0:Math.sin(s*m.v+m.a)*14);
+    if(k==='rain'){x.strokeStyle='rgba(190,230,235,.28)';x.lineWidth=1.2;x.beginPath();x.moveTo(px,y);x.lineTo(px-3,y+13);x.stroke()}
+    else if(k==='star'){x.globalAlpha=Math.max(0,Math.sin(s*m.v+m.a));star(x,px,y*.6,m.r*1.6,'#ffe9b0');x.globalAlpha=1}
+    else if(k==='petal')oval(x,px,y,m.r*2,m.r,'rgba(255,190,190,.5)',s*m.v+m.a);
+    else dot(x,px,y,m.r,k==='snow'?'rgba(235,248,255,.6)':'rgba(255,180,90,.55)');
+  }
+}
 function brand(){const c=$('brand'),x=fit(c,240,46);wordmark(x,lang==='zh'?T().name:'BENTO SHIFT',120,21,lang==='zh'?27:24)}
 function layout(){
   const r=cv.parentElement.getBoundingClientRect();
   if(!S||!r.width)return;
   fit(cv,r.width,r.height);baseKey='';
-  tile=Math.max(8,Math.floor(Math.min((r.width-14)/S.W,(r.height-28)/S.H,104)));
-  ox=Math.round((r.width-tile*S.W)/2);oy=Math.round((r.height-tile*S.H)/2)-2;
-  // 直式手機：棋盤靠近頂欄（含托盤邊約 18px），下方放操作提示與對話泡泡
-  const narrow=innerWidth<700&&innerHeight>innerWidth;
-  if(narrow)oy=Math.min(oy,Math.round(18+tile*.11));
-  const below=oy+tile*S.H+Math.round(tile*.2)+8,sw=$('swipe');
-  sw.style.top=below+'px';sw.classList.toggle('nofit',below+18>r.height);
-  $('bubble').style.top=narrow&&below+90<=r.height?below+28+'px':'';
+  // 只用關卡實際有地板的範圍排版（外圈牆留半格），手機上格子大很多
+  const xs=[],ys=[];S.floor.forEach((f,i)=>{if(f){xs.push(i%S.W);ys.push(i/S.W|0)}});
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  tile=Math.max(8,Math.floor(Math.min((r.width-8)/(x1-x0+(innerWidth<innerHeight?2.3:3.3)),(r.height-10)/(y1-y0+3.4),128)));
+  ox=Math.round(r.width/2-tile*(x0+x1+1)/2);oy=Math.round(r.height/2-tile*(y0+y1+1)/2)-2;
 }
 const at=c=>[ox+(c%S.W)*tile,oy+(c/S.W|0)*tile];
 function slide(pf,bi,bf){S.tw=calm.matches?null:{t:performance.now(),p:pf,bi,b:bf}}
 // 靜態棋盤預先畫在離屏畫布，每格畫面只貼一次
 function board(){
-  const{W,H,floor}=S,key=[S.mode,S.idx,S.lv.id,tile,ox,oy,cv.width,cv.height].join();
+  const{W,H,floor}=S,key=[S.mode,S.idx,S.lv.id,S.chapter,tile,ox,oy,cv.width,cv.height].join();
   if(key===baseKey)return;baseKey=key;
   const d=dprOf(),b=fit(base,cv.width/d,cv.height/d),s=tile;
   const near=i=>{const x=i%W,y=i/W|0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const a=x+u,c=y+v;if(a>=0&&c>=0&&a<W&&c<H&&floor[c*W+a])return true}return false};
   const cells=[...Array(W*H).keys()].filter(i=>floor[i]||near(i));
   const inSet=new Set(cells),has=i=>inSet.has(i),wall=i=>inSet.has(i)&&!floor[i];
   const sides=(i,f)=>({u:i>=W&&f(i-W),d:i+W<W*H&&f(i+W),l:i%W>0&&f(i-1),r:i%W<W-1&&f(i+1)});
-  glow(b,ox+W*s/2,oy+H*s/2,Math.min(ox+W*s/2,oy+H*s/2),'rgba(255,214,140,.3)');
+  glow(b,cv.width/d/2,cv.height/d/2,Math.min(cv.width,cv.height)/d/2,'rgba(255,214,140,.3)');
   // 木托盤：依關卡外形長出底座
-  for(const [dy,pad,col] of[[s*.2,s*.14,'rgba(10,13,32,.45)'],[s*.09,s*.11,C.wood2],[0,s*.11,C.wood]])
+  for(const [dy,pad,col] of[[s*.2,s*.14,'rgba(10,13,32,.45)'],[s*.09,s*.11,TH.wall[3]],[0,s*.11,TH.wall[2]]])
     {b.fillStyle=col;b.beginPath();for(const i of cells){const[x,y]=at(i);rr4(b,...joined(x,y+dy,s,sides(i,has),pad,s*.24),true)}b.fill()}
   // 牆的投影先一次畫完（單一路徑、在牆面之下），相鄰格才不會出現刻痕
   b.fillStyle='rgba(10,13,32,.35)';b.beginPath();
@@ -658,7 +800,7 @@ function board(){
 function celebrate(){
   if(calm.matches){confetti=[];return}
   const col=[C.lamp,C.lamp2,C.cream,C.blush,'#9bbf8a'],t=performance.now()+TW;
-  confetti=Array.from({length:70},(_,i)=>({t:t+Math.random()*250,x:Math.random(),v:.6+Math.random()*.7,a:Math.random()*6,c:col[i%5],star:i%7===0}));
+  confetti=Array.from({length:110},(_,i)=>({t:t+Math.random()*300,x:Math.random(),v:.6+Math.random()*.7,a:Math.random()*6,c:col[i%5],star:i%7===0}));
 }
 function postcard(x,n){
   drawSky(x,640,240);box(x,-10,196,660,60,0,C.wood);box(x,-10,196,660,7,0,C.wood3);
@@ -666,43 +808,80 @@ function postcard(x,n){
   [[150,128,0],[410,128,1],[62,104,2],[498,104,0]].slice(0,Math.max(2,Math.min(4,n))).forEach(([bx,by,k])=>drawBento(x,bx,by,82,k,true));
   for(const [a,b,r] of[[206,44,12],[440,60,9],[120,62,7],[566,96,11]])star(x,a,b,r,C.lamp2);
 }
-let walkAt=0;
+function mascot(t){
+  const c=$('mascot'),w=c.clientWidth,h=c.clientHeight;if(!w)return;
+  if(c.width!==w*dprOf())fit(c,w,h);
+  const x=c.getContext('2d');x.clearRect(0,0,w,h);
+  drawCat(x,0,h-w*.98,w,'d',S.won?'win':S.stuckAt?'sad':t-S.pushAt<180?'push':'',calm.matches?1000:t,S.won&&!calm.matches?Math.abs(Math.sin(t/170))*1.6:0);
+}
+function arrow(px,py,dx,dy,w){
+  const h=tile/2,ax=px+h+dx*(tile*.72+w),ay=py+h+dy*(tile*.72+w),tip=[ax+dx*tile*.2,ay+dy*tile*.2],
+    l=[ax-dx*tile*.08-dy*tile*.2,ay-dy*tile*.08+dx*tile*.2],r=[ax-dx*tile*.08+dy*tile*.2,ay-dy*tile*.08-dx*tile*.2];
+  line(g,[l,tip,r],C.night,tile*.2);line(g,[l,tip,r],C.lamp2,tile*.1);
+}
+function pointTo(box_,d,t){
+  const [px,py]=at(box_),W=S.W,dx=d===1?1:d===-1?-1:0,dy=d===W?1:d===-W?-1:0,w=calm.matches?0:Math.sin(t/180)*tile*.08;
+  g.strokeStyle=C.night;g.lineWidth=tile*.13;rr(g,px+2,py+2,tile-4,tile-4,tile*.22);g.stroke();g.strokeStyle=C.lamp2;g.lineWidth=tile*.065;g.stroke();
+  arrow(px,py,dx,dy,w);
+}
+// 教學手勢：從貓咪往下一步方向滑動的指尖
+function finger(t){
+  const [dx,dy]=DIR[S.coach.k],[px,py]=at(S.p),u=(t%1300)/1300,e=Math.min(1,u*1.5),x=px+tile*(.5+dx*e*1.25),y=py+tile*(.62+dy*e*1.25);
+  g.globalAlpha=u>.8?(1-u)*5:1;
+  line(g,[[px+tile*.5,py+tile*.62],[x,y]],'rgba(29,36,68,.35)',tile*.2);
+  dot(g,x,y,tile*.19,C.night);dot(g,x,y,tile*.15,'#fff');
+  g.globalAlpha=1;
+}
+let walkAt=0,frames=0;
 function frame(t){
   requestAnimationFrame(frame);
   if(!S)return;
   if(S.walk.length&&t-walkAt>TW){walkAt=t;const rest=S.walk.slice(1);if(!move(S.walk[0]))S.walk=[];else S.walk=rest}
-  const d=dprOf(),now=calm.matches?1000:t,W=S.W;
-  g.clearRect(0,0,cv.width,cv.height);board();g.drawImage(base,0,0,cv.width/d,cv.height/d);
+  const d=dprOf(),now=calm.matches?1000:t,W=S.W,Wc=cv.width/d,Hc=cv.height/d;
+  if(++frames&1){ambient(now);mascot(t)}
+  g.clearRect(0,0,Wc,Hc);board();g.save();
+  const sh=(t-S.shake)/220;if(sh>0&&sh<1&&!calm.matches)g.translate(0,Math.sin(sh*19)*(1-sh)*tile*.05);
+  g.drawImage(base,0,0,Wc,Hc);
   let u=1,tw=S.tw;if(tw){u=Math.min(1,Math.max(0,(t-tw.t)/TW));if(u>=1)S.tw=tw=null}
   const e=1-(1-u)*(1-u),mix=(a,b)=>{const p=at(a),q=at(b);return[p[0]+(q[0]-p[0])*e,p[1]+(q[1]-p[1])*e]};
-  for(const c of S.goals)drawGoal(g,...at(c),tile,S.boxes.includes(c),calm.matches?0:(Math.sin(t/520)+1)/2);
-  const stuck=S.boxes.some(b=>!S.live.has(b));
+  for(const c of S.goals)drawGoal(g,...at(c),tile,S.boxes.includes(c),calm.matches?0:(Math.sin(t/(S.tut>=0?260:520))+1)/2);
   const[cx,cy]=tw?mix(tw.p,S.p):at(S.p);
-  const cat=()=>{const hop=S.won&&!calm.matches?Math.abs(Math.sin(t/170))*2.2:tw?Math.sin(u*Math.PI):0;
-    drawCat(g,cx-tile*.04,cy-tile*.1,tile*1.08,S.dir,S.won?'win':t-S.pushAt<180?'push':stuck?'sad':'',now,hop)};
+  const cat=()=>{const hop=S.won&&!calm.matches?Math.abs(Math.sin(t/170))*2.6:tw?Math.sin(u*Math.PI):0;
+    drawCat(g,cx-tile*.1,cy-tile*.2,tile*1.2,S.dir,S.won?'win':t-S.pushAt<180?'push':S.stuckAt?'sad':'',now,hop)};
   const items=S.boxes.map((c,i)=>{const[px,py]=tw&&tw.bi===i?mix(tw.b,c):at(c);return{y:py,draw(){
-    const a=(t-(S.pop[i]||-999))/260,k=a>0&&a<1?Math.sin(a*Math.PI*2)*(1-a)*.22:0,done=S.goals.includes(c)&&!(tw&&tw.bi===i);
-    g.save();g.translate(px+tile/2,py+tile*.88);g.scale(1+k,1-k);drawBento(g,-tile/2,-tile*.88,tile,i,done);g.restore();
-    if(done&&!calm.matches){const q=(t/900+i*.37)%1;g.globalAlpha=Math.sin(q*Math.PI);star(g,px+tile*(.14+i%2*.06),py+tile*(.3-q*.2),tile*.07,'#fff6d8');g.globalAlpha=1}}}});
+    const a=(t-(S.pop[i]||-999))/320,k=a>0&&a<1?Math.sin(a*Math.PI*2)*(1-a)*.34:0,done=S.goals.includes(c)&&!(tw&&tw.bi===i);
+    const win=S.won&&!calm.matches?Math.max(0,Math.sin((t-S.wonAt)/130-i*.9))*tile*.14:0;
+    g.save();g.translate(px+tile/2,py+tile*.9-win);g.scale(1.06*(1+k),1.06*(1-k));drawBento(g,-tile/2,-tile*.9,tile,i,done);g.restore();
+    if(done&&!calm.matches){const q=(t/900+i*.37)%1;g.globalAlpha=Math.sin(q*Math.PI);star(g,px+tile*(.14+i%2*.06),py+tile*(.3-q*.2),tile*.08,'#fff6d8');g.globalAlpha=1}
+    if(S.stuckAt&&!done&&!S.live.has(c)){g.strokeStyle='#ff5a4d';g.lineWidth=tile*.08;g.globalAlpha=calm.matches?1:.55+Math.sin(t/120)*.45;rr(g,px+2,py+2,tile-4,tile-4,tile*.22);g.stroke();g.globalAlpha=1}}}});
   items.push({y:cy+1,draw:cat});items.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());
   S.parts=S.parts.filter(p=>t-p.t<520);
-  for(const p of S.parts){const a=(t-p.t)/520;if(a<0)continue;const[px,py]=at(p.c),r=.3+a*.55;star(g,px+tile*(.5+Math.cos(p.a)*r),py+tile*(.5+Math.sin(p.a)*r),tile*.11*(1-a),C.lamp2)}
-  if(S.hint){const{from,d:hd}=S.hint,[px,py]=at(from),h=tile/2,dx=hd===1?1:hd===-1?-1:0,dy=hd===W?1:hd===-W?-1:0,w=calm.matches?0:Math.sin(t/180)*tile*.08;
-    const ax=px+h+dx*(tile*.72+w),ay=py+h+dy*(tile*.72+w),tip=[ax+dx*tile*.2,ay+dy*tile*.2],l=[ax-dx*tile*.08-dy*tile*.2,ay-dy*tile*.08+dx*tile*.2],r=[ax-dx*tile*.08+dy*tile*.2,ay-dy*tile*.08-dx*tile*.2];
-    g.strokeStyle=C.night;g.lineWidth=tile*.13;rr(g,px+2,py+2,tile-4,tile-4,tile*.22);g.stroke();g.strokeStyle=C.lamp2;g.lineWidth=tile*.065;g.stroke();
-    line(g,[l,tip,r],C.night,tile*.2);line(g,[l,tip,r],C.lamp2,tile*.1)}
-  if(confetti.length){const Wc=cv.width/d,Hc=cv.height/d;confetti=confetti.filter(c=>t-c.t<1900);
+  for(const p of S.parts){const a=(t-p.t)/520;if(a<0)continue;const[px,py]=at(p.c),r=.3+a*.75;star(g,px+tile*(.5+Math.cos(p.a)*r),py+tile*(.5+Math.sin(p.a)*r),tile*.13*(1-a),p.col)}
+  // 到位光圈與浮字
+  S.floats=S.floats.filter(f=>t-f.t<800);
+  for(const f of S.floats){const a=(t-f.t)/800;if(a<0)continue;const[px,py]=at(f.c);
+    if(a<.5){g.strokeStyle=C.lamp2;g.globalAlpha=1-a*2;g.lineWidth=tile*.09*(1-a*2)+1;g.beginPath();g.arc(px+tile/2,py+tile/2,tile*(.4+a*1.6),0,7);g.stroke()}
+    g.globalAlpha=1-a*a;g.font=`900 ${tile*.42}px ui-rounded,system-ui,sans-serif`;g.textAlign='center';g.lineWidth=tile*.1;g.strokeStyle=C.night;g.lineJoin='round';
+    g.strokeText(f.s,px+tile/2,py-a*tile*.6);g.fillStyle=C.lamp2;g.fillText(f.s,px+tile/2,py-a*tile*.6);g.globalAlpha=1}
+  if(S.coach&&!S.hint&&!tw){pointTo(S.coach.from,S.coach.d,t);finger(t)}
+  if(S.hint)pointTo(S.hint.from,S.hint.d,t);
+  g.restore();
+  if(S.won&&t>S.wonAt){const a=Math.min(1,(t-S.wonAt)/260),k=calm.matches?1:1+Math.sin(a*Math.PI)*.18,fs=Math.min(44,Wc/9);
+    g.save();g.translate(Wc/2,Hc/2);g.rotate(-.05);g.scale(k*a,k*a);box(g,-Wc,-fs,Wc*2,fs*2,0,'rgba(29,36,68,.88)');
+    g.fillStyle=C.lamp2;g.font=`900 ${fs}px ui-rounded,'Noto Sans TC',system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(T().clearBanner,0,2);g.restore()}
+  if(confetti.length){confetti=confetti.filter(c=>t-c.t<1900);
     if(!S.won)confetti=[];
     for(const c of confetti){const a=(t-c.t)/1000;if(a<0)continue;const x=c.x*Wc+Math.sin(a*4+c.a)*18,y=-12+a*c.v*Hc*.75;
       if(c.star)star(g,x,y,8,c.c);else{g.save();g.translate(x,y);g.rotate(a*5+c.a);box(g,-5,-3,10,6*Math.abs(Math.cos(a*6+c.a))+1,2,c.c);g.restore()}}}
-  if(!S.nagged&&!S.won&&S.moves&&t-S.last>20000&&$('modal').hidden){S.nagged=true;bubble(pick(T().stuck))}
+  if(!S.nagged&&!S.won&&!S.stuckAt&&S.tut<0&&S.moves&&t-S.last>20000&&$('modal').hidden){S.nagged=true;say(pick(T().stuck))}
 }
 
 // 輸入
 const KEYS={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',KeyW:'u',KeyS:'d',KeyA:'l',KeyD:'r'};
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
-  if(KEYS[e.code]){e.preventDefault();S.walk=[];move(KEYS[e.code])}
+  if(KEYS[e.code]){e.preventDefault();if(!e.target.closest('#modal'))S.walk=[];move(KEYS[e.code])}
+  else if((e.code==='Enter'||e.code==='Space')&&modalKind==='win'){e.preventDefault();if(!e.repeat)next()}
   else if(e.code==='Space'){e.preventDefault()}
   else if(e.code==='KeyZ'||e.code==='KeyU')undo();
   else if(e.code==='KeyR')restart();
@@ -712,12 +891,20 @@ addEventListener('keydown',e=>{
 addEventListener('wheel',e=>{if(!e.target.closest('#modal'))e.preventDefault()},{passive:false});
 let start=null;
 const stage=$('stage');
-stage.addEventListener('pointerdown',e=>{start=[e.clientX,e.clientY];try{stage.setPointerCapture(e.pointerId)}catch(_){}});
-stage.addEventListener('pointercancel',()=>start=null);
+function swiped(e){
+  const dx=e.clientX-start[0],dy=e.clientY-start[1];
+  if(Math.max(Math.abs(dx),Math.abs(dy))<=22)return false;
+  start=null;S.walk=[];move(Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u'));return true;
+}
+for(const area of[stage,$('clerk')]){
+  area.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;start=[e.clientX,e.clientY];try{area.setPointerCapture(e.pointerId)}catch(_){}});
+  area.addEventListener('pointermove',e=>{if(start&&!blocked())swiped(e)});
+  area.addEventListener('pointercancel',()=>start=null);
+}
+$('clerk').addEventListener('pointerup',()=>start=null);
 stage.addEventListener('pointerup',e=>{
-  if(!start||blocked())return;
-  const dx=e.clientX-start[0],dy=e.clientY-start[1];start=null;$('bubble').hidden=true;
-  if(Math.max(Math.abs(dx),Math.abs(dy))>24){S.walk=[];move(Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u'));return}
+  if(!start||blocked()||swiped(e))return;
+  start=null;
   const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left-ox)/tile),y=Math.floor((e.clientY-r.top-oy)/tile);
   if(x<0||y<0||x>=S.W||y>=S.H)return;
   const c=y*S.W+x,k=Object.keys(DIR).find(k=>S.p+DIR[k][0]+DIR[k][1]*S.W===c);
@@ -727,14 +914,14 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;b.blur();
   const a=b.dataset.a||b.id;
   if(SDK.busy)return;
-  if(a==='undo')undo();else if(a==='restart'||a==='again')restart();else if(a==='hint')hint();
+  if(a==='rewind')rewind();else if(a==='undo')undo();else if(a==='restart'||a==='again')restart();else if(a==='hint')hint();
   else if(a==='mCamp')load('campaign',resume());else if(a==='mDaily')load('daily');
-  else if(a==='list')showLevels();else if(a==='close')close();else if(a==='lv')load('campaign',+b.dataset.i);
+  else if(a==='list')showLevels();else if(a==='hat'){HAT=+b.dataset.i;store.set('hat',HAT);showLevels()}else if(a==='close')close();else if(a==='lv')load('campaign',+b.dataset.i);
   else if(a==='copy')copy(b);else if(a==='next')next();
   else if(a==='mute'){mute=!mute;store.set('mute',mute);hud();syncMusic()}
   else if(a==='music'){// 全部靜音中按音樂鈕＝解除靜音並開音樂
     music=mute||!music;if(mute){mute=false;store.set('mute',mute)}store.set('music',music);hud();syncMusic()}
-  else if(a==='lang'){lang=lang==='en'?'zh':'en';store.set('lang',lang);hud();bubble('');
+  else if(a==='lang'){lang=lang==='en'?'zh':'en';store.set('lang',lang);hud();say('');
     if(modalKind==='win')showWin();else if(modalKind==='levels')showLevels()}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden){SDK.play(false);syncMusic();if(ac)ac.suspend()}else{if(ac&&unlocked)audio();syncMusic()}});
